@@ -9,10 +9,12 @@ let publicConfig;
 try {
     publicConfig = require('./cloud.config');
 } catch (e) {
-    publicConfig = {
-        endpoint: 'https://mp-api.app.workbuddy.host',
-        publishableKey: 'YOUR_PUBLISHABLE_KEY_HERE',
-    };
+    // cloud.config.js 被 .gitignore 排除，发布环境可能拿不到；
+    // 回退到随源码发布的公开配置，避免 SDK 因占位 key 初始化失败。
+    publicConfig = require('./cloud.public.config');
+}
+if (!publicConfig || typeof publicConfig.publishableKey !== 'string' || !/^wbpk_/.test(publicConfig.publishableKey)) {
+    throw new Error('云服务公开配置缺失：publishableKey 必须以 wbpk_ 开头');
 }
 
 const cloud = createMiniProgramWorkBuddyCloud({
