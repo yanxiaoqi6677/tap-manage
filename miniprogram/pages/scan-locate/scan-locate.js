@@ -193,7 +193,7 @@ Page({
     // 同一张照片里再读一遍 6 个色块，与模型读数逐位比对：
     // 一致 → 高置信；颜色明确但与读数不同 → 按颜色纠正；颜色本身模糊（如 2/7 都偏绿）→ 标黄。
     async applyColorVerify(item) {
-        if (!item || !item.path) return item;
+        if (!item || !item.path || item.localGlyph) return item;
         let sample = null;
         try {
             sample = await colorRec.sampleImageBlocks(item.path, { targetWidth: 900 });

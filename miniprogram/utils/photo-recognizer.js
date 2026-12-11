@@ -120,7 +120,12 @@ function looksReversed(chosen) {
 async function recognizePhoto(filePath, options) {
     const opts = options || {};
     const coordWidth = opts.coordWidth || 1200;
-    const pic = await colorRec.loadPixels(filePath, coordWidth);
+    const pic = await colorRec.loadPixels(filePath, coordWidth, opts);
+    return analyzePixels(pic, opts);
+}
+
+function analyzePixels(pic, options) {
+    const opts = options || {};
     const W = pic.width, H = pic.height;
 
     const found = det.detectLabels(pic.data, W, H, opts);
@@ -340,6 +345,7 @@ async function analyzeSingle(filePath, options) {
 
 module.exports = {
     recognizePhoto,
+    analyzePixels,
     analyzeSingle,
     slotCandidates,
     enumerateNumbers,

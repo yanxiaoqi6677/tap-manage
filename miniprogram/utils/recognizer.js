@@ -6,12 +6,14 @@ const photoRecognizer = require('./photo-recognizer');
 const fastImage = require('./fast-image');
 const recLog = require('./recognize-log');
 const glyphMatch = require('./glyph-match');
+const { readAlignedLabel } = require('./single-label-alignment');
 
 // 单次模型调用的默认时限。视觉模型读 6 位数字实测 2~6 秒；
 // 超过 9 秒基本是网络挂住或服务端排队，继续等只会让用户以为死机。
 const CALL_TIMEOUT = 9000;
 // 扫码枪单次识别允许的总预算（含本地解码 + 全部模型轮次）。
 const FAST_BUDGET = 12000;
+const SINGLE_BOX_LOCAL_TIMEOUT = 650;
 const colorVerify = require('./color-verify');
 
 // 颜色 → 可能的数字集合。
@@ -50,6 +52,10 @@ function reconcileWithColor(raw, colors) {
         chars[0] = '1';
     }
     return { no: chars.join(''), fixes: fixes, conflicts: [] };
+}
+
+function agreesWithColor(number, colors) {
+    return !reconcileWithColor(number, colors).fixes.length;
 }
 
 // 模型选择原则：只从「当前应用真正开放」的模型里选。
@@ -1175,7 +1181,8 @@ async function readTagNumbers(filePath, items, pitch, options) {
             if (opts.timing) opts.timing.local = Date.now() - _tLocal;
             if (local) out.__local = local;
         }
-        if (local && local.ok && glyphMatch.isMature()) {
+        if (local && local.ok && !opts.alignmentAmbiguous && items[0].filled === 6 &&
+            glyphMatch.isMature() && agreesWithColor(local.no, items[0].colors)) {
             out.push({
                 index: items[0].index, no: local.no, source: 'glyph',
                 filled: items[0].filled, colors: items[0].colors || [],
@@ -1185,6 +1192,7 @@ async function readTagNumbers(filePath, items, pitch, options) {
             out.__sheetOk = false;   // 没有拼版，也没有模型往返
             return out;
         }
+        if (opts.localOnly) return out;
         // 单盘：先走「按 6 槽切开横排」的专用版式。
         // 旧做法是整图直送——扫码枪拍到的画面里标签只占不到 10% 宽，压缩后每块只剩几十像素，
         // 6/9、1/7 这类同形字最容易混；按槽放大后每块 240px，字形成倍变清楚。
@@ -1249,7 +1257,7 @@ async function readTagNumbers(filePath, items, pitch, options) {
                     }
                     // 学习：只学「已经站得住的编号」。倒读过的、颜色对不上的都不学——
                     // 把错读写进模板库，等于把这个错误固化下来，以后每次都错。
-                    if (!flipped && colorCheck !== 'weak' && opts.pixels) {
+                    if (!flipped && colorCheck === 'ok' && !dissent.length && opts.pixels) {
                         try { glyphMatch.learnTag(opts.pixels, items[0], items[0].rgbs, no); } catch (e) { }
                     }
                     out.push({
@@ -1820,7 +1828,8 @@ async function recognizeImageDetailed(filePath, options) {
     const timing = {};
     log.timing = timing;
     log.t0 = Date.now();
-    const fast = opts.fast === true;          // 扫码枪：优先一次出号，失败才按剩余预算兜底
+    const localOnly = opts.localOnly === true;
+    const fast = opts.fast === true || localOnly;
     const startedAt = Date.now();
     // 总预算可以由调用方收紧（扫码枪补拍时要把剩余时间传进来），但不能超过 FAST_BUDGET。
     // 没有这一条，三次自动补拍最坏会累加到 36 秒——「慢」就是这么回来的。
@@ -1837,7 +1846,7 @@ async function recognizeImageDetailed(filePath, options) {
     //    只在 fast（扫码枪）模式启用：批量照（整柜 19 盘）每块色块本来就只有几十像素，
     //    压到 1600 会把字形一起压糊，那边必须保留原图裁切的精度。
     let work = null;
-    if (fast) {
+    if (fast && !localOnly) {
         try {
             work = await fastImage.prepare(filePath, { maxSide: opts.workSide || fastImage.WORK_SIDE });
         } catch (e) {
@@ -1864,13 +1873,17 @@ async function recognizeImageDetailed(filePath, options) {
         try {
             // returnPixels: 只给扫码枪走。定位在 loadPixels 里已经把整图解码成 RGBA，
             // 拼版直接用它裁剪，就不再读第二次文件、解码第二次同一张照片。
+            const locateStarted = Date.now();
             const grid = await photoRecognizer.recognizePhoto(srcPath, {
                 coordWidth: opts.gridWidth || 1200,
                 returnPixels: fast === true,
+                preferLocalPath: fast,
             });
-            gridInfo = grid;
-            gridPixels = grid.pixels || null;
-            timing.locate = Date.now() - startedAt;
+            // 原始像素只在本次识别中复用，别随 grid 返回给持久化诊断。
+            const { pixels, ...geometry } = grid;
+            gridInfo = geometry;
+            gridPixels = pixels || null;
+            timing.locate = Date.now() - locateStarted;
             tagGeom = (grid.labels || []).map(function (l, i) {
                 // 用 span（6 个色块的精确范围）而不是 box：box 常常只框到 4~5 块，
                 // 按 box 裁会把第 6 位裁掉，读出来 5 位数又被 6 位规则丢弃（这就是「只识别到一个」）。
@@ -1907,7 +1920,29 @@ async function recognizeImageDetailed(filePath, options) {
     // 裁剪基准必须用「定位时那张图的真实像素宽度」（gridInfo.width），不能用请求的目标宽度：
     // 图片比目标窄时 loadPixels 不缩放，两者会差一个 0.6~0.8 的系数，裁切就整块跑偏。
     const coordW = (gridInfo && gridInfo.width) || opts.gridWidth || 1200;
-    if (tagGeom.length && opts.glyph !== false && opts.rotate === undefined) {
+    let alignmentAmbiguous = false;
+    if (fast && opts.glyph !== false && gridPixels && tagGeom.length <= 1 && glyphMatch.isMature()) {
+        const alignStarted = Date.now();
+        try {
+            const aligned = readAlignedLabel(gridPixels, agreesWithColor);
+            alignmentAmbiguous = aligned.ambiguous;
+            timing.align = Date.now() - alignStarted;
+            if (aligned.value) {
+                const { result, colors, horizontal, skew } = aligned.value;
+                const detail = buildFromGlyph([{
+                    index: 0, no: result.no, source: 'glyph', filled: 6, colors,
+                    glyphCheck: 'local', glyphCells: result.cells, colorCheck: 'local',
+                }], gridInfo);
+                recLog.step(log, 'single-alignment', { horizontal, skew });
+                recLog.finish(log, detail);
+                return detail;
+            }
+        } catch (e) {
+            recLog.step(log, 'single-alignment-error', { message: String(e && e.message || e).slice(0, 100) });
+        }
+        timing.align = Date.now() - alignStarted;
+    }
+    if (tagGeom.length && (!localOnly || tagGeom.length === 1) && opts.glyph !== false && opts.rotate === undefined) {
         try {
             read = await readTagNumbers(srcPath, tagGeom, gridInfo && gridInfo.pitch, {
                 timing: timing,             // 拼版/模型耗时写进同一个容器
@@ -1916,6 +1951,8 @@ async function recognizeImageDetailed(filePath, options) {
                 onProgress: opts.onProgress,
                 prepared: work || null,     // 工作图尺寸，拼版时免一次 getImageInfo
                 single: fast,               // 快速模式：不补读、不换模型（但保留一次整图兜底）
+                localOnly: localOnly,
+                alignmentAmbiguous: alignmentAmbiguous,
                 pixels: gridPixels,         // 复用定位阶段的像素，拼版不再解码整图
                 budgetMs: fast ? Math.max(2500, remain()) : 0,
                 // 拼版失败后留给「整图兜底」的预算。少于 3 秒就不试，避免拖成「长时间没后续」。
@@ -1930,6 +1967,10 @@ async function recognizeImageDetailed(filePath, options) {
                 sample: detail.items.slice(0, 6).map(function (x) { return x.raw || x.no || '-'; }),
             });
             if (detail.numbers.length) {
+                recLog.finish(log, detail);
+                return detail;
+            }
+            if (localOnly) {
                 recLog.finish(log, detail);
                 return detail;
             }
@@ -1970,6 +2011,12 @@ async function recognizeImageDetailed(filePath, options) {
                 recLog.step(log, 'glyph-error-fallback', { left: Math.round(remain()) });
             }
         }
+    }
+
+    if (localOnly) {
+        const empty = { numbers: [], items: [], seen: tagGeom.length };
+        recLog.finish(log, empty);
+        return empty;
     }
 
     // 快速模式 + 高清图里根本没定位到标签：预算够就走一次整图直送，预算不够才立刻失败。    // 【2026-12-10 修正】原来这里无条件早退。但「本地定位不到」经常是定位算法的问题
@@ -2190,6 +2237,15 @@ function chooseImages(count, sourceType) {
 // 返回单次识别明细 { numbers, confidence, rotatedBy, ... }。
 async function recognizeSingleBox(filePath, options) {
     const opts = options || {};
+    if (opts.rotate === undefined && glyphMatch.isMature()) {
+        try {
+            const local = await withTimeout(
+                recognizeImageDetailed(filePath, { localOnly: true }),
+                SINGLE_BOX_LOCAL_TIMEOUT
+            );
+            if (local.numbers.length) return local;
+        } catch (e) { /* 本地读图超时或失败，沿用原有云端流程。 */ }
+    }
     const firstAngle = opts.rotate === undefined ? -90 : (Number(opts.rotate) || 0);
     const angles = [firstAngle];
     [-90, 90, 0].forEach(function (a) { if (angles.indexOf(a) === -1) angles.push(a); });
@@ -2279,6 +2335,7 @@ async function recognizeBatch(paths, onProgress) {
             item.extra = detail.numbers.slice(1);
             item.confidence = detail.confidence || '';
             item.rotatedBy = detail.rotatedBy || 0;
+            item.localGlyph = !!(detail.items && detail.items[0] && detail.items[0].source === 'glyph');
             if (item.error && !item.no) item.error = detail.error || item.error;
         } catch (e) {
             const normalized = normalizeError(e, 'recognize');

@@ -207,10 +207,31 @@ function gate(data, W, H, options) {
     return { ok: true, code: 'OK', box: best, sample: sample, stats: st, hint: '已对准，保持一下…' };
 }
 
+// 常规闸门没框到倾斜标签时，用连续的条纹和色带作第二个拍照信号。
+function alignedFrame(frame) {
+    const { findAlignmentLines } = require('./single-label-alignment');
+    const span = Math.max(frame.width, frame.height);
+    const lines = findAlignmentLines(frame).filter(line =>
+        line.color && line.score >= 48 && line.color.last - line.color.first >= span * 0.20);
+    if (!lines.length) return null;
+    const best = lines[0];
+    const cross = best.horizontal ? frame.height : frame.width;
+    if (lines.some(line => line.horizontal !== best.horizontal ||
+        Math.abs(line.anchor - best.anchor) > cross * 0.12)) return null;
+    return {
+        ok: true, code: 'ALIGN', hint: '已找到标签，保持一下…',
+        stats: {
+            w: frame.width, h: frame.height, n: 1, strong: 1,
+            ratio: (best.color.last - best.color.first) / span,
+        },
+    };
+}
+
 module.exports = {
     normalizeFrame: normalizeFrame,
     downsample: downsample,
     gate: gate,
+    alignedFrame: alignedFrame,
     analyze: analyze,
     FRAME_TARGET_W: FRAME_TARGET_W,
     FINE_TARGET_W: FINE_TARGET_W,

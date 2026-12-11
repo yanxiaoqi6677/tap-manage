@@ -11,7 +11,13 @@ function read() {
     try {
         const raw = wx.getStorageSync(KEY);
         const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        return Array.isArray(arr) ? arr : [];
+        if (!Array.isArray(arr)) return [];
+        // 清掉旧记录里的图像像素，避免后续每次扫描重新写入。
+        arr.forEach(function (entry) {
+            const grid = entry && entry.result && entry.result.grid;
+            if (grid) delete grid.pixels;
+        });
+        return arr;
     } catch (e) {
         return [];
     }

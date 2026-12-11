@@ -245,15 +245,17 @@ function normalize(v) {
 function shiftedCorr(a, b) {
     let best = -2;
     for (let dy = -2; dy <= 2; dy++) {
+        const startY = Math.max(0, dy);
+        const endY = Math.min(FH, FH + dy);
         for (let dx = -3; dx <= 3; dx++) {
+            const startX = Math.max(0, dx);
+            const endX = Math.min(FW, FW + dx);
             let s = 0, na = 0, nb = 0;
-            for (let y = 0; y < FH; y++) {
-                const sy = y - dy;
-                if (sy < 0 || sy >= FH) continue;
-                for (let x = 0; x < FW; x++) {
-                    const sx = x - dx;
-                    if (sx < 0 || sx >= FW) continue;
-                    const av = a[y * FW + x], bv = b[sy * FW + sx];
+            for (let y = startY; y < endY; y++) {
+                const rowA = y * FW;
+                const rowB = (y - dy) * FW - dx;
+                for (let x = startX; x < endX; x++) {
+                    const av = a[rowA + x], bv = b[rowB + x];
                     s += av * bv; na += av * av; nb += bv * bv;
                 }
             }
@@ -400,6 +402,9 @@ function readTag(pixels, item, rgbs) {
     const st = loadStore();
     if (!pixels || !pixels.data) return null;
     const tiles = slotTilesOf(item, pixels.width, pixels.height);
+    const digits = Object.keys(st.digits).map(function (d) {
+        return { digit: d, templates: st.digits[d].map(normalize) };
+    });
     const cells = [];
     let okAll = true;
     for (let i = 0; i < 6; i++) {
@@ -407,10 +412,10 @@ function readTag(pixels, item, rgbs) {
         if (!f || !f.feat) { cells.push({ d: '?', score: 0, margin: 0, ok: false, reason: f ? f.reason : 'none' }); okAll = false; continue; }
         const v = normalize(f.feat);
         const scored = [];
-        Object.keys(st.digits).forEach(function (d) {
+        digits.forEach(function (entry) {
             let b = -2;
-            st.digits[d].forEach(function (t) { const c = shiftedCorr(v, normalize(t)); if (c > b) b = c; });
-            scored.push({ d: d, s: b });
+            entry.templates.forEach(function (t) { const c = shiftedCorr(v, t); if (c > b) b = c; });
+            scored.push({ d: entry.digit, s: b });
         });
         scored.sort(function (a, b) { return b.s - a.s; });
         if (!scored.length) { cells.push({ d: '?', score: 0, margin: 0, ok: false, reason: 'notpl' }); okAll = false; continue; }

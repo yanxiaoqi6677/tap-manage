@@ -273,6 +273,7 @@ Page({
                 const s1 = (g.stats && g.stats.score) || 0;
                 const s2 = (g2.stats && g2.stats.score) || 0;
                 if (g2.code !== 'NONE' && (g2.ok || s2 > s1)) { g = g2; small = fine; }
+                if (g.code === 'NONE' || g.code === 'NOTAG') g = scanGate.alignedFrame(fine) || g;
             }
             this._paintDiag(g.stats || { w: small.width, h: small.height }, g.code);
         } catch (e) {
@@ -319,9 +320,10 @@ Page({
         this._hint = '识别中…';
         const that = this;
         if (!this._ctx) { that.setData({ busy: false }); that.onShot(); return; }
+        const captureStarted = Date.now();
         this._ctx.takePhoto({
             quality: 'high',
-            success: function (res) { that._recognize(res.tempImagePath); },
+            success: function (res) { that._recognize(res.tempImagePath, Date.now() - captureStarted); },
             fail: function (e) {
                 that._fail('拍照失败：' + ((e && e.errMsg) || '试试点「扫这一张」'));
             },
@@ -405,7 +407,7 @@ Page({
     },
 
     // ---------- 高清确认 ----------
-    async _recognize(filePath) {
+    async _recognize(filePath, captureMs) {
         const token = ++this._recogToken;
         const t0 = Date.now();
         this._startClock();
@@ -457,18 +459,21 @@ Page({
         if (token !== this._recogToken) return;
         this._stopClock();
         const ms = Date.now() - t0;
-        // 把耗时拆开写进诊断行：定位/拼版/读字三段，剩下的就是拍照+压缩。
+        // 拍照与拍完后的识别分开计时，便于判断整次扫描慢在哪。
         if (timing) {
-            const f = function (v) { return v ? (v / 1000).toFixed(1) : '0'; };
-            const used = (timing.locate || 0) + (timing.sheet || 0) + (timing.model || 0) + (timing.ocr || 0);
+            const f = function (v) { return ((v || 0) / 1000).toFixed(2); };
+            const used = (timing.locate || 0) + (timing.sheet || 0) + (timing.model || 0) +
+                (timing.ocr || 0) + (timing.local || 0) + (timing.align || 0);
             const rest = Math.max(0, ms - used);
             this._diagHold = Date.now() + 2500;
             this._diagAt = Date.now();
             this.setData({
-                diag: '耗时 ' + (ms / 1000).toFixed(1) + 's = 拍照/压缩' + f(rest)
+                diag: (captureMs === undefined ? '' : '拍照 ' + f(captureMs) + 's · ')
+                    + '识别 ' + f(ms) + 's = 准备/其他' + f(rest)
                     + ' + 定位' + f(timing.locate) + ' + 拼版' + f(timing.sheet)
                     + ' + 读字' + f(timing.model) + (timing.ocr ? ' + 整图' + f(timing.ocr) : '')
-                    + (timing.local ? ' + 本地校验' + (timing.local / 1000).toFixed(2) : ''),
+                    + (timing.align ? ' + 方向校正' + f(timing.align) : '')
+                    + (timing.local ? ' + 本地读字' + f(timing.local) : ''),
             });
         }
 

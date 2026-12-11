@@ -179,7 +179,7 @@ function drawAndRead(img, W, H) {
     return { data: data, width: W, height: H };
 }
 
-function loadPixels(imagePath, targetWidth) {
+function loadPixels(imagePath, targetWidth, options) {
     return new Promise(function (resolve, reject) {
         if (typeof wx.createOffscreenCanvas !== 'function') {
             reject({ errMsg: '当前微信版本不支持颜色判读，请升级微信' });
@@ -222,27 +222,52 @@ function loadPixels(imagePath, targetWidth) {
             });
         }
 
-        // 路线①：base64 → Image → drawImage
         const probe = wx.createOffscreenCanvas({ type: '2d', width: 2, height: 2 });
         if (!probe || typeof probe.createImage !== 'function') {
             tryPath();
             return;
         }
-        const img = probe.createImage();
-        img.onload = function () {
-            try {
-                const size = sizeOf(img.width, img.height);
-                if (!size) { tryPath(); return; }
-                ok(drawAndRead(img, size.W, size.H));
-            } catch (e) {
-                // 像素无效或画布超限，换下一条路线
-                tryPath();
+
+        function drawFromImage(src, onFailure, timeoutMs) {
+            let img;
+            try { img = probe.createImage(); } catch (e) { onFailure(); return; }
+            let timer;
+            let done = false;
+            function finish() {
+                if (done) return false;
+                done = true;
+                clearTimeout(timer);
+                img.onload = null;
+                img.onerror = null;
+                return true;
             }
-        };
-        img.onerror = function () { tryPath(); };
-        readBase64(imagePath).then(function (dataUrl) {
-            img.src = dataUrl;
-        }).catch(function () { tryPath(); });
+            function fallback() {
+                if (finish()) onFailure();
+            }
+            img.onload = function () {
+                if (!finish()) return;
+                try {
+                    const size = sizeOf(img.width, img.height);
+                    if (!size) { onFailure(); return; }
+                    ok(drawAndRead(img, size.W, size.H));
+                } catch (e) {
+                    onFailure();
+                }
+            };
+            img.onerror = fallback;
+            if (timeoutMs) timer = setTimeout(fallback, timeoutMs);
+            try { img.src = src; } catch (e) { fallback(); }
+        }
+
+        function tryBase64() {
+            readBase64(imagePath).then(function (dataUrl) {
+                drawFromImage(dataUrl, tryPath);
+            }).catch(tryPath);
+        }
+
+        // 单盘先解码本地文件，省下整张照片的 Base64 读写。旧版或迟迟不回调时继续走原有路径。
+        if (options && options.preferLocalPath) drawFromImage(imagePath, tryBase64, 180);
+        else tryBase64();
     });
 }
 

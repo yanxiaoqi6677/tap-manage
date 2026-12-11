@@ -21,6 +21,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 let calls = [];
 let answerFor = function () { return ''; };
 let delayMs = 5;
+let testPixels = null;
+let local = null;
 
 function fakeStream(text, delay) {
     return {
@@ -81,10 +83,14 @@ stub('photo-recognizer.js', {
                 span: { x0: 300, y0: 380, x1: 400, y1: 1180 },
                 pitch: 133, filled: 6, colors: ['yellow', 'pink'], tail: true, row: 0, score: 0.9,
             }],
-            pitch: 133, rows: 1, total: 1,
+            pitch: 133, rows: 1, total: 1, pixels: testPixels,
         };
     },
     recognize: async function () { return []; },
+});
+stub('glyph-match.js', {
+    isMature: function () { return !!local; },
+    readTag: function () { return local; },
 });
 
 const recognizer = require(path.join(root, 'recognizer.js'));
@@ -159,6 +165,59 @@ const recognizer = require(path.join(root, 'recognizer.js'));
     ok(!!okDetail && (okDetail.numbers || []).indexOf('101822') >= 0,
         '正常返回能出号', okDetail && okDetail.numbers ? okDetail.numbers.join(',') : String(okDetail && okDetail.error));
     ok(calls.length === 1, '正常路径同样只调 1 次模型', 'calls=' + calls.length);
+
+    console.log('== 单盒本地直读 ==');
+    calls = [];
+    testPixels = { width: 1200, height: 1600 };
+    local = { ok: true, no: '001827', cells: [] };
+    const localDetail = await recognizer.recognizeImageDetailed('local-only.jpg', { localOnly: true });
+    ok(localDetail.numbers[0] === '001827' && !('pixels' in localDetail.grid),
+        '本地结果只返回标签几何，原始像素不会写进诊断记录');
+    const batch = await recognizer.recognizeBatch(['local-only.jpg']);
+    ok(calls.length === 0 && batch[0].no === '001827' && batch[0].localGlyph,
+        '单盒连拍复用本地直读，保留前导零且不上云');
+
+    calls = [];
+    local.ok = false;
+    answerFor = function () { return '{"numbers":["101822"],"confidence":"high"}'; };
+    const retry = await recognizer.recognizeSingleBox('low-confidence.jpg');
+    ok(calls.length === 1 && retry.numbers[0] === '101822', '字形不足以确认时仍走原来的云端识别');
+
+    console.log('== 单盘读图 ==');
+    const color = require(path.join(root, 'color-recognizer.js'));
+    const createCanvas = wx.createOffscreenCanvas;
+    const fileSystem = wx.getFileSystemManager;
+    let base64Reads = 0;
+    let localPathSupported = true;
+    wx.getFileSystemManager = function () {
+        return { readFile: function (o) { base64Reads++; o.success({ data: 'AAAA' }); } };
+    };
+    wx.createOffscreenCanvas = function () {
+        return {
+            createImage: function () {
+                return {
+                    width: 2, height: 2,
+                    set src(value) {
+                        if (localPathSupported || value.indexOf('data:') === 0) this.onload();
+                        else this.onerror();
+                    },
+                };
+            },
+            getContext: function () {
+                return {
+                    drawImage: function () { },
+                    getImageData: function () { return { data: new Uint8Array(16).fill(200) }; },
+                };
+            },
+        };
+    };
+    await color.loadPixels('local.jpg', 1200, { preferLocalPath: true });
+    ok(base64Reads === 0, '支持本地文件解码时不读 Base64');
+    localPathSupported = false;
+    await color.loadPixels('local.jpg', 1200, { preferLocalPath: true });
+    ok(base64Reads === 1, '本地文件路径解码不支持时回退 Base64');
+    wx.createOffscreenCanvas = createCanvas;
+    wx.getFileSystemManager = fileSystem;
 
     console.log('\n' + (fail === 0 ? '全部通过' : '失败 ' + fail + ' 项') + '  (' + pass + ' pass / ' + fail + ' fail)');
     process.exit(fail === 0 ? 0 : 1);
