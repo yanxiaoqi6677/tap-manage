@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="intro">给一盒（或多盒）磁带拍照并填入它的 6 位编号，系统会自动学会「每个颜色代表哪个数字」。标定后即可用颜色快速准确识别。</view>
+
+  <view class="card">
+    <view class="progress">
+      <view class="progress-title">已掌握的数字</view>
+      <view class="digits">
+        <block wx:for="{{learnedDigits}}" wx:key="*this">
+          <view class="digit-chip">{{item}}</view>
+        </block>
+        <view wx:if="{{learnedDigits.length === 0}}" class="empty">尚未标定</view>
+      </view>
+      <view class="progress-sub">已学习 {{sampleCount}} 个颜色对应 · 覆盖 {{learnedDigits.length}}/10 个数字</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row">
+      <button class="btn" bindtap="onTakePhoto" disabled="{{busy}}">拍照 / 选图采样</button>
+      <button class="btn ghost" bindtap="onRotateToggle">换方向（当前 {{rotate}}°）</button>
+    </view>
+    <view class="hint">若采样不到色块，点「换方向」后重拍。建议正对标签、避免强反光。</view>
+  </view>
+
+  <view wx:if="{{boxes.length > 0}}" class="card">
+    <view class="card-title">逐盒填写编号</view>
+    <view class="box" wx:for="{{boxes}}" wx:for-index="i" wx:key="i">
+      <view class="box-head">第 {{i + 1}} 盒</view>
+      <view class="swatches">
+        <view class="swatch" wx:for="{{item.swatches}}" wx:for-item="c" wx:for-index="k" wx:key="idx">
+          <view class="swatch-dot color-{{c.cls}}"></view>
+          <view class="swatch-label">{{c.name}}</view>
+        </view>
+      </view>
+      <input class="num-input" type="text" maxlength="6" placeholder="输入这一盒的 6 位编号" value="{{inputs[i]}}" data-index="{{i}}" bindinput="onInputNumber" />
+    </view>
+    <button class="btn primary" bindtap="onCalibrate" disabled="{{busy}}">保存标定</button>
+  </view>
+
+  <view class="card">
+    <button class="btn danger" bindtap="onReset">重置颜色映射</button>
+  </view>
+
+  <view class="tip">提示：颜色标定一次即可长期使用。换手机后需要在新设备上重新标定一次。</view>
+</view>

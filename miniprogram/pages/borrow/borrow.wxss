@@ -1,0 +1,62 @@
+/* 样式见 app.wxss 的 lf- 共享样式；以下为文件导入区样式 */
+
+.file-btn {
+    width: 100%;
+    margin-top: 16rpx;
+}
+
+.file-tip {
+    margin-top: 12rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+    line-height: 1.5;
+}
+
+.file-name {
+    margin-top: 12rpx;
+    font-size: 24rpx;
+    color: #2e9e5b;
+    word-break: break-all;
+}
+
+.file-cols {
+    margin-top: 16rpx;
+}
+
+.file-cols-tip {
+    margin-bottom: 12rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.col-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.col-item {
+    display: flex;
+    align-items: center;
+    margin: 0 14rpx 14rpx 0;
+    padding: 12rpx 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 10rpx;
+    background: #fafbfc;
+}
+
+.col-item.active {
+    border-color: #1a5fb4;
+    background: #eaf2ff;
+}
+
+.col-name {
+    font-size: 26rpx;
+    color: #1f2329;
+    max-width: 300rpx;
+}
+
+.col-count {
+    margin-left: 12rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}

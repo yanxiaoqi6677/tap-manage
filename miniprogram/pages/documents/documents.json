@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "历史清单",
+  "usingComponents": {
+    "download-panel": "../../components/download-panel/download-panel"
+  }
+}

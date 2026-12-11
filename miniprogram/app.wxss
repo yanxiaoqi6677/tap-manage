@@ -1,0 +1,300 @@
+page {
+    min-height: 100%;
+    background: #f5f7fa;
+    color: #1f2329;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+button {
+    border-radius: 12rpx;
+}
+
+/* 借阅 / 归还 / 逾期页面共享样式（lf- 前缀避免与既有页面冲突） */
+.lf-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 28rpx;
+    background: #f5f7fa;
+}
+
+.lf-intro {
+    padding: 20rpx 24rpx;
+    border-radius: 14rpx;
+    background: #e7f6ec;
+    color: #2e9e5b;
+    font-size: 25rpx;
+    line-height: 1.6;
+}
+
+.lf-card {
+    margin-top: 20rpx;
+    padding: 28rpx;
+    border-radius: 18rpx;
+    background: #ffffff;
+}
+
+.lf-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.lf-btn-row {
+    display: flex;
+    margin-top: 20rpx;
+}
+
+.lf-btn {
+    flex: 1;
+    height: 76rpx;
+    line-height: 76rpx;
+    margin: 0 10rpx 0 0;
+    border-radius: 12rpx;
+    background: #eef2f7;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.lf-btn:last-child { margin-right: 0; }
+
+.lf-btn.primary {
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.lf-btn.green {
+    background: #2e9e5b;
+    color: #ffffff;
+}
+
+.lf-btn.small {
+    flex: 0 0 auto;
+    width: 160rpx;
+    min-width: 160rpx;
+    height: 72rpx;
+    line-height: 72rpx;
+    padding: 0;
+    margin: 0 0 0 12rpx;
+    font-size: 28rpx;
+    white-space: nowrap;
+    text-align: center;
+    background: #2e9e5b;
+    color: #ffffff;
+}
+
+.lf-input-row {
+    display: flex;
+    align-items: center;
+    margin-top: 20rpx;
+}
+
+.lf-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 76rpx;
+    padding: 0 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 12rpx;
+    background: #fafbfc;
+    font-size: 27rpx;
+}
+
+.lf-input-row .lf-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.pending-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 20rpx;
+}
+
+.pending-item {
+    display: flex;
+    align-items: center;
+    margin: 0 12rpx 12rpx 0;
+    padding: 10rpx 16rpx;
+    border-radius: 10rpx;
+    background: #eef4fb;
+}
+
+.pending-num {
+    color: #1a5fb4;
+    font-size: 28rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+}
+
+.pending-del {
+    margin-left: 12rpx;
+    color: #c4c9d0;
+    font-size: 30rpx;
+}
+
+.lf-empty {
+    margin-top: 20rpx;
+    padding: 30rpx 0;
+    text-align: center;
+    color: #a0a6ae;
+    font-size: 26rpx;
+}
+
+.lf-field {
+    margin-top: 24rpx;
+}
+
+.lf-label {
+    margin-bottom: 10rpx;
+    font-size: 26rpx;
+    color: #4b5563;
+}
+
+.lf-required { color: #d94a4a; }
+
+.lf-picker {
+    height: 76rpx;
+    line-height: 76rpx;
+    padding: 0 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 12rpx;
+    background: #fafbfc;
+    font-size: 27rpx;
+    color: #1f2329;
+}
+
+.lf-time-row {
+    display: flex;
+    align-items: center;
+}
+
+.lf-time-row .lf-picker {
+    flex: 1;
+    min-width: 0;
+}
+
+.lf-time-row .lf-picker:first-child { margin-right: 12rpx; }
+
+.lf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 16rpx;
+}
+
+.lf-chip {
+    margin: 0 12rpx 12rpx 0;
+    padding: 10rpx 22rpx;
+    border-radius: 24rpx;
+    background: #eef2f7;
+    color: #4b5563;
+    font-size: 25rpx;
+}
+
+.lf-chip.active {
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.lf-submit {
+    margin-top: 28rpx;
+}
+
+.lf-submit .lf-btn {
+    width: 100%;
+    height: 92rpx;
+    line-height: 92rpx;
+    margin: 0;
+    font-size: 32rpx;
+    font-weight: 600;
+}
+
+.lf-tip {
+    margin-top: 14rpx;
+    text-align: center;
+    color: #8a9099;
+    font-size: 23rpx;
+    line-height: 1.5;
+}
+
+.lf-list {
+    margin-top: 20rpx;
+}
+
+.lf-item {
+    margin-bottom: 16rpx;
+    padding: 24rpx;
+    border-radius: 16rpx;
+    background: #ffffff;
+}
+
+.lf-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lf-no {
+    font-size: 34rpx;
+    font-weight: 700;
+    color: #1a5fb4;
+    letter-spacing: 2rpx;
+}
+
+.lf-badge {
+    padding: 6rpx 16rpx;
+    border-radius: 20rpx;
+    font-size: 23rpx;
+    background: #fff4e0;
+    color: #c77a17;
+}
+
+.lf-badge.danger {
+    background: #fdeaea;
+    color: #d94a4a;
+}
+
+.lf-line {
+    margin-top: 10rpx;
+    font-size: 26rpx;
+    color: #4b5563;
+    line-height: 1.5;
+}
+
+.lf-line.muted {
+    font-size: 23rpx;
+    color: #a0a6ae;
+}
+
+.lf-action {
+    margin-top: 16rpx;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.lf-action .lf-btn {
+    flex: none;
+    height: 64rpx;
+    line-height: 64rpx;
+    padding: 0 28rpx;
+    font-size: 25rpx;
+}
+
+.lf-state {
+    margin-top: 60rpx;
+    text-align: center;
+    color: #8a9099;
+    font-size: 27rpx;
+}
+
+.lf-state.error { color: #d94a4a; }
+
+.admin-tag {
+    display: inline-block;
+    margin-left: 10rpx;
+    padding: 2rpx 12rpx;
+    border-radius: 8rpx;
+    background: #fdeaea;
+    color: #d94a4a;
+    font-size: 21rpx;
+    vertical-align: middle;
+}

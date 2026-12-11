@@ -1,0 +1,154 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24rpx;
+    background: #f5f7fa;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    height: 76rpx;
+    padding: 0 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 12rpx;
+    background: #ffffff;
+    font-size: 27rpx;
+}
+
+.search-btn {
+    margin-left: 12rpx;
+    background: #1a5fb4;
+    color: #ffffff;
+    font-size: 25rpx;
+}
+
+.state {
+    margin-top: 60rpx;
+    text-align: center;
+    color: #8a9099;
+    font-size: 27rpx;
+}
+
+.state.error {
+    color: #d94a4a;
+}
+
+.list {
+    margin-top: 20rpx;
+}
+
+.item {
+    margin-bottom: 16rpx;
+    padding: 24rpx;
+    border-radius: 16rpx;
+    background: #ffffff;
+}
+
+.item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tape-no {
+    font-size: 36rpx;
+    font-weight: 700;
+    color: #1a5fb4;
+    letter-spacing: 2rpx;
+}
+
+.status {
+    padding: 6rpx 16rpx;
+    border-radius: 20rpx;
+    font-size: 23rpx;
+    background: #e7f6ec;
+    color: #2e9e5b;
+}
+
+.status-borrowed {
+    background: #fff4e0;
+    color: #c77a17;
+}
+
+.status-danger {
+    background: #fdeaea;
+    color: #d94a4a;
+}
+
+.location {
+    margin-top: 12rpx;
+    font-size: 27rpx;
+    color: #1f2329;
+}
+
+.remark {
+    margin-top: 8rpx;
+    font-size: 24rpx;
+    color: #646a73;
+}
+
+.meta {
+    margin-top: 12rpx;
+    font-size: 22rpx;
+    color: #a0a6ae;
+}
+
+.filters {
+    display: flex;
+    margin-top: 20rpx;
+}
+
+.filter {
+    margin-right: 14rpx;
+    padding: 10rpx 28rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    color: #646a73;
+    font-size: 25rpx;
+}
+
+.filter.active {
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.borrow-box {
+    margin-top: 14rpx;
+    padding: 18rpx 20rpx;
+    border-radius: 12rpx;
+    background: #fff8ec;
+}
+
+.borrow-title {
+    font-size: 25rpx;
+    font-weight: 600;
+    color: #c77a17;
+}
+
+.borrow-line {
+    margin-top: 6rpx;
+    font-size: 24rpx;
+    color: #646a73;
+    line-height: 1.5;
+}
+
+.overdue-tag {
+    display: inline-block;
+    margin-top: 10rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 18rpx;
+    background: #fdeaea;
+    color: #d94a4a;
+    font-size: 23rpx;
+}
+
+.return-line {
+    margin-top: 12rpx;
+    font-size: 24rpx;
+    color: #2e9e5b;
+}

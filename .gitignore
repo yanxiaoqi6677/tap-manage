@@ -1,0 +1,54 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+miniprogram/node_modules/
+dist/
+build/
+*.min.js.map
+
+# 注意：utils/xlsx.mini.min.js 是源码依赖，必须保留，不忽略 *.min.js
+
+# 本地云服务密钥（真实配置不入库，只提交 example 模板）
+miniprogram/utils/cloud.config.js
+
+# ===== 隐私与平台配置（含 appId / 权限用途，不入库） =====
+.wbapp_*
+*.genie
+miniprogram/.wbapp_*
+miniprogram/.workbuddy/
+.workbuddy/
+
+# ===== 真实业务数据（绝不入库） =====
+*.xlsx
+*.xls
+*.csv
+*.bak
+*.bak_*
+~$*
+*.bak_*
+*.ref/
+台账同步工具/
+
+# ===== 测试样本（真实标签照片与编号真值，不外传） ====
+tests/fixtures/
+tests/output-proto/
+tests/*.png
+tests/*.jpg
+tests/*.jpeg
+*.rgba
+output-proto/
+
+# 测试脚本保留，但真实照片与原始像素数据不入库
+tests/**/*.png
+tests-recog/
+fixtures/
+
+# 本地诊断与生成物
+output/
+
+# 缓存 / 临时
+*.log
+.DS_Store
+Thumbs.db
+
+# 合成过程中的临时目录
+.stray-node-modules-*/

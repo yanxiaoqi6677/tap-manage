@@ -1,0 +1,68 @@
+<view class="lf-page">
+  <view class="lf-intro">归还磁带时登记实际归还时间与经办人，状态自动改回"在柜"，借阅记录保留可追溯。</view>
+
+  <view class="lf-card">
+    <view class="lf-title">1 · 添加归还磁带编号</view>
+    <view class="lf-btn-row">
+      <button class="lf-btn primary" bindtap="onCamera" loading="{{recognizing}}">拍照识别</button>
+      <button class="lf-btn" bindtap="onAlbum" disabled="{{recognizing}}">从相册选</button>
+    </view>
+    <view class="lf-input-row">
+      <input class="lf-input" type="text" placeholder="手动输入编号，多个用空格/逗号分隔" value="{{manualInput}}" bindinput="onManualInput" bindconfirm="addManual" />
+      <button class="lf-btn small" bindtap="addManual">添加</button>
+    </view>
+    <view wx:if="{{pending.length === 0}}" class="lf-empty">还没有编号，先拍照或手动添加</view>
+    <view wx:else class="pending-list">
+      <view class="pending-item" wx:for="{{pending}}" wx:key="*this">
+        <text class="pending-num">{{item}}</text>
+        <text class="pending-del" data-index="{{index}}" bindtap="removePending">×</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{details.length > 0}}" class="lf-card">
+    <view class="lf-title">2 · 借阅信息核对</view>
+    <view class="lf-list">
+      <view class="lf-item" wx:for="{{details}}" wx:key="tapeNo">
+        <view class="lf-item-head">
+          <text class="lf-no">{{item.tapeNo}}</text>
+          <text wx:if="{{item.overdue}}" class="lf-badge danger">逾期{{item.overdueDays}}天</text>
+          <text wx:elif="{{item.borrowed}}" class="lf-badge">借阅中</text>
+          <text wx:else class="lf-badge">{{item.status || '未登记'}}</text>
+        </view>
+        <view class="lf-line">借阅人：{{item.borrower || '—'}} · 借出经办：{{item.borrowHandler || '—'}}</view>
+        <view class="lf-line">借阅时间：{{item.borrowTimeText}}</view>
+        <view class="lf-line">应归还：{{item.dueTimeText}}</view>
+        <view wx:if="{{item.location}}" class="lf-line muted">登记位置：{{item.location}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="lf-card">
+    <view class="lf-title">{{details.length > 0 ? '3' : '2'}} · 填写归还信息</view>
+    <view class="lf-field">
+      <view class="lf-label">实际归还时间 <text class="lf-required">*</text></view>
+      <view class="lf-time-row">
+        <picker mode="date" value="{{returnDate}}" bindchange="onReturnDateChange">
+          <view class="lf-picker">{{returnDate}}</view>
+        </picker>
+        <picker mode="time" value="{{returnTime}}" bindchange="onReturnTimeChange">
+          <view class="lf-picker">{{returnTime}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">归还经办人（可选）</view>
+      <input class="lf-input" type="text" placeholder="办理归还的人员" value="{{handler}}" bindinput="onHandlerInput" />
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">归还备注（可选）</view>
+      <input class="lf-input" type="text" placeholder="如：磁带外观完好、盒号核对无误" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <view class="lf-submit">
+    <button class="lf-btn green" bindtap="onSubmit" disabled="{{pending.length === 0 || submitting}}" loading="{{submitting}}">确认归还（{{pending.length}} 盘）</button>
+    <view class="lf-tip">仅处理处于"借阅中"的磁带；不在借出状态的会自动跳过</view>
+  </view>
+</view>

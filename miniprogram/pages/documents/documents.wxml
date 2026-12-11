@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="intro">这里保存历次扫描生成的编号汇总清单。点击任一条可下载到本地。</view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state error">{{error}}</view>
+  <view wx:elif="{{list.length === 0}}" class="state">暂无历史清单</view>
+  <view wx:else class="list">
+    <view class="item" wx:for="{{list}}" wx:key="id" data-index="{{index}}" bindtap="onRegenerate">
+      <view class="item-head">
+        <text class="doc-name">{{item.docName}}</text>
+        <text class="count">{{item.tapeCount}} 盘</text>
+      </view>
+      <view class="meta">登记人：{{item.ownerName || '—'}} · 生成时间：{{item.createdAt}}</view>
+      <view class="numbers">{{item.numbers}}</view>
+      <view class="action">点击下载清单到本地 ›</view>
+    </view>
+  </view>
+
+  <download-panel
+    visible="{{showDownload}}"
+    mode="numbers"
+    numbers="{{dlNumbers}}"
+    title="{{dlTitle}}"
+    ownerName="{{dlOwnerName}}"
+    bind:close="onDownloadClose" />
+</view>

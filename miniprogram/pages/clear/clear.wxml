@@ -1,0 +1,64 @@
+<view class="lf-page">
+  <!-- 权限校验中 -->
+  <view wx:if="{{checking}}" class="cl-state">
+    <view class="cl-state-icon">…</view>
+    <view class="cl-state-title">正在校验管理员身份</view>
+    <view class="cl-state-desc">请稍候</view>
+  </view>
+
+  <!-- 非管理员 / 手机号未识别：拒绝或手动核验 -->
+  <view wx:elif="{{!isAdminUser}}" class="cl-state">
+    <view class="cl-state-icon lock">🔒</view>
+    <view class="cl-state-title">管理员身份验证</view>
+    <view wx:if="{{needManualPhone}}" class="cl-state-desc">未能从登录信息中读取手机号，请输入管理员手机号进行核验：</view>
+    <view wx:else class="cl-state-desc">一键清空仅支持管理员使用。当前登录手机号{{adminPhoneMasked ? '（' + adminPhoneMasked + '）' : ''}}不在管理员名单中。</view>
+
+    <view wx:if="{{needManualPhone}}" class="cl-manual">
+      <input class="lf-input" type="number" maxlength="11" placeholder="输入管理员手机号" value="{{verifyPhone}}" bindinput="onVerifyPhoneInput" bindconfirm="checkManualPhone" />
+      <button class="lf-btn small" bindtap="checkManualPhone">核验身份</button>
+    </view>
+    <view wx:else class="cl-state-desc">如需清空，请联系管理员，或退出后使用管理员手机号重新登录。</view>
+    <view wx:if="{{error}}" class="cl-error">{{error}}</view>
+  </view>
+
+  <!-- 管理员：完整操作 -->
+  <block wx:else>
+    <view class="cl-warning">
+      <view class="cl-warning-title">危险操作 · 请谨慎</view>
+      <view class="cl-warning-desc">清空后云端「台账明细」「历史清单」「共享清单」及本机扫描草稿、共享会话缓存将全部删除，且不可恢复。电脑端 Excel 台账不会被删除，但下次同步后其中的云端登记记录将不再更新。</view>
+    </view>
+
+    <view class="cl-admin-badge">✓ 管理员身份已验证：{{adminPhoneMasked}}</view>
+
+    <view class="lf-card">
+      <view class="lf-title">1 · 核对身份</view>
+      <view class="lf-field">
+        <view class="lf-label">当前登录手机号</view>
+        <view class="cl-phone">{{loginPhone || '未获取到手机号'}}</view>
+      </view>
+      <view wx:if="{{!loginPhone}}" class="cl-hint">当前账号未绑定手机号，请先退出后使用手机号验证码重新登录。</view>
+    </view>
+
+    <view class="lf-card">
+      <view class="lf-title">2 · 短信验证码确认</view>
+      <view class="lf-field">
+        <view class="lf-label">手机号（须与登录手机号一致）</view>
+        <input class="lf-input" type="number" maxlength="11" placeholder="输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
+      </view>
+      <view class="lf-field">
+        <view class="lf-label">验证码</view>
+        <view class="lf-input-row">
+          <input class="lf-input" type="number" maxlength="6" placeholder="短信验证码" value="{{code}}" bindinput="onCodeInput" bindconfirm="onConfirm" />
+          <button class="lf-btn small" bindtap="sendCode" disabled="{{sending || countdown > 0 || !loginPhone}}">{{countdown > 0 ? countdown + 's' : '获取验证码'}}</button>
+        </view>
+      </view>
+      <view wx:if="{{tip}}" class="cl-tip">{{tip}}</view>
+      <view wx:if="{{error}}" class="cl-error">{{error}}</view>
+    </view>
+
+    <view class="lf-submit">
+      <button class="lf-btn danger" bindtap="onConfirm" disabled="{{submitting || !loginPhone}}" loading="{{submitting}}">验证并一键清空全部数据</button>
+      <view class="lf-tip">管理员身份验证 + 短信验证码双重校验通过后才会执行清空</view>
+    </view>
+  </block>
+</view>

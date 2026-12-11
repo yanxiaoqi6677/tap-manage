@@ -1,0 +1,79 @@
+<view class="page">
+  <view class="intro">查询磁带编号对应的台账位置。可输入单个编号，也可一次输入多个编号，或上传 Excel 文件，方式自由选择。重复编号、借阅中的磁带会在结果中标注。</view>
+
+  <!-- 方式切换 -->
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode === 'manual' ? 'active' : ''}}" data-mode="manual" bindtap="onModeChange">输入编号</view>
+    <view class="mode-tab {{mode === 'file' ? 'active' : ''}}" data-mode="file" bindtap="onModeChange">上传文件</view>
+  </view>
+
+  <!-- 方式一：手动输入编号 -->
+  <view wx:if="{{mode === 'manual'}}" class="card">
+    <view class="card-title">输入磁带编号</view>
+    <view class="tip-line">输入 1 个编号直接查询；多个编号可用空格、逗号、顿号或换行分隔</view>
+    <textarea class="manual-input" placeholder="例如：300504&#10;或多个：300504 300505,300506" value="{{manualInput}}" bindinput="onManualInput" maxlength="-1" auto-height />
+    <view class="manual-count">已识别 {{manualCount}} 个 6 位编号</view>
+    <view class="btn-row">
+      <button class="btn query" bindtap="onManualQuery" loading="{{querying}}" disabled="{{querying || manualCount === 0}}">{{querying ? '查询中…' : '查询位置'}}</button>
+      <button class="btn clear" bindtap="clearManual" disabled="{{querying}}">清空</button>
+    </view>
+  </view>
+
+  <!-- 方式二：上传文件 -->
+  <view wx:if="{{mode === 'file'}}" class="card">
+    <view class="card-title">选择 Excel 文件</view>
+    <view class="tip-line">从微信聊天中选择 .xlsx / .xls / .csv 文件，文件中需有一列存放 6 位磁带编号</view>
+    <button class="btn primary" bindtap="onChoose" loading="{{parsing}}">{{parsing ? '解析中…' : '选择文件'}}</button>
+    <view wx:if="{{fileName}}" class="file-name">已选：{{fileName}}</view>
+  </view>
+
+  <!-- 文件列选择 -->
+  <view wx:if="{{mode === 'file' && columns.length > 0}}" class="card">
+    <view class="card-title">确认编号列</view>
+    <view class="tip-line">检测到 {{columns.length}} 列含 6 位编号，默认选中编号最多的一列，可手动切换</view>
+    <view class="col-list">
+      <view wx:for="{{columns}}" wx:key="index" class="col-item {{selectedCol === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onSelectCol">
+        <text class="col-name">{{item.name}}</text>
+        <text class="col-count">{{item.numbers.length}} 个</text>
+      </view>
+    </view>
+    <button class="btn query" bindtap="onQuery" loading="{{querying}}" disabled="{{querying}}">{{querying ? '查询中…' : '查询位置'}}</button>
+  </view>
+
+  <!-- 结果区 -->
+  <view wx:if="{{result.length > 0}}" class="card">
+    <view class="card-title">查询结果（{{result.length}} 条）<text wx:if="{{sourceLabel}}" class="source-label">来源：{{sourceLabel}}</text></view>
+    <view class="stat-row">
+      <text class="stat ok">在柜 {{statIn}}</text>
+      <text class="stat borrowed">已调阅 {{statBorrowed}}</text>
+      <text class="stat dup">重复 {{statDup}}</text>
+      <text class="stat none">未登记 {{statMissing}}</text>
+    </view>
+    <view class="result-head">
+      <text class="rh-no">磁带编号</text>
+      <text class="rh-loc">磁带位置</text>
+    </view>
+    <view class="result-list">
+      <view class="result-row" wx:for="{{result}}" wx:key="index">
+        <text class="r-no">{{item.no}}</text>
+        <view class="r-loc">
+          <text class="r-loc-text {{item.flag}}">{{item.location}}</text>
+          <text wx:if="{{item.mark}}" class="r-mark">{{item.mark}}</text>
+        </view>
+      </view>
+    </view>
+    <button class="btn download" bindtap="openDownload">下载清单到本地</button>
+    <button class="btn export" bindtap="onExport" loading="{{exporting}}" disabled="{{exporting}}">导出结果 Excel</button>
+    <view class="export-tip">下载可转发文件 / 保存图片到相册 / 复制文本；Excel 为两列表格可预览转发</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <download-panel
+    visible="{{showDownload}}"
+    mode="result"
+    rows="{{result}}"
+    title="磁带位置查询结果"
+    ownerName="{{ownerName}}"
+    bind:close="onDownloadClose" />
+</view>

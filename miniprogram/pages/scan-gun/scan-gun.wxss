@@ -1,0 +1,225 @@
+.gun {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: #0e1116;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16rpx 28rpx;
+    background: #151a21;
+}
+
+.count {
+    color: #c9d1dc;
+    font-size: 28rpx;
+}
+
+.count .num {
+    color: #4fd18b;
+    font-size: 40rpx;
+    font-weight: 600;
+    margin: 0 6rpx;
+}
+
+.top-btn {
+    padding: 8rpx 24rpx;
+    border: 1rpx solid #3a4451;
+    border-radius: 28rpx;
+    color: #9aa7b6;
+    font-size: 24rpx;
+}
+
+/* 诊断行：真机出问题时唯一能拿到现场数字的地方，默认展开，点一下收起 */
+.diag {
+    padding: 6rpx 28rpx 12rpx;
+    background: #151a21;
+    color: #6b7787;
+    font-size: 20rpx;
+    letter-spacing: 0.3rpx;
+    line-height: 1.45;
+    /* 必须允许换行：nowrap + ellipsis 会把末尾的拦截码截掉，
+       而拦截码（NOTAG/MANY/PARTIAL…）恰恰是真机排障时唯一有用的信息 */
+    white-space: normal;
+    word-break: break-all;
+}
+
+.stage {
+    position: relative;
+    flex: 1;
+    background: #000;
+    overflow: hidden;
+}
+
+.cam {
+    width: 100%;
+    height: 100%;
+}
+
+.cam-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 60rpx;
+}
+
+.cf-title {
+    color: #e6ecf3;
+    font-size: 32rpx;
+    margin-bottom: 16rpx;
+}
+
+.cf-desc {
+    color: #7c8794;
+    font-size: 24rpx;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* 取景框：四条边用 cover-view 拼，避免依赖 border 在原生组件上的渲染差异 */
+.frame {
+    position: absolute;
+    left: 27%;
+    top: 8%;
+    width: 46%;
+    height: 80%;
+}
+
+.frame .edge {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.frame.ok .edge {
+    background: #4fd18b;
+}
+
+.top-edge {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4rpx;
+}
+
+.bottom-edge {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4rpx;
+}
+
+.left-edge {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4rpx;
+}
+
+.right-edge {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4rpx;
+}
+
+.hint {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 6%;
+    padding: 14rpx 20rpx;
+    border-radius: 12rpx;
+    background: rgba(0, 0, 0, 0.62);
+    color: #d8e0ea;
+    font-size: 26rpx;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.hint.ok {
+    background: rgba(18, 92, 56, 0.82);
+    color: #b9f5d3;
+}
+
+.recent {
+    padding: 20rpx 28rpx 8rpx;
+    background: #151a21;
+}
+
+.recent-title {
+    color: #7c8794;
+    font-size: 24rpx;
+    margin-bottom: 12rpx;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 64rpx;
+}
+
+.chip {
+    margin: 0 12rpx 12rpx 0;
+    padding: 8rpx 20rpx;
+    border-radius: 8rpx;
+    background: #1f2a36;
+    color: #9fe8bf;
+    font-size: 28rpx;
+    letter-spacing: 1rpx;
+}
+
+.chip.dup {
+    background: #3a2b16;
+    color: #e6b567;
+}
+
+.empty {
+    color: #5f6a77;
+    font-size: 24rpx;
+    line-height: 64rpx;
+}
+
+.actions {
+    display: flex;
+    padding: 16rpx 28rpx 28rpx;
+    background: #151a21;
+}
+
+.actions .btn {
+    flex: 1;
+    margin: 0 8rpx;
+    font-size: 28rpx;
+    border-radius: 10rpx;
+    line-height: 84rpx;
+    height: 84rpx;
+    padding: 0;
+}
+
+.actions .btn.trigger {
+    flex: 2;
+    background: #1a5fb4;
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+}
+
+.btn.ghost {
+    background: #1f2a36;
+    color: #c9d1dc;
+}
+
+.btn.mid {
+    background: #2a3b4d;
+    color: #d8e0ea;
+}
+
+.btn.primary {
+    background: #1a5fb4;
+    color: #ffffff;
+}

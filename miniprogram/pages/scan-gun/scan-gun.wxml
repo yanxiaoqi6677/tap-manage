@@ -1,0 +1,51 @@
+<!-- 扫码枪式扫描：camera 是原生组件，浮在画面上的元素只能用 cover-view，
+     所以取景框和提示语用 cover-view；诊断行、扳机按钮放在画面外，用普通 view。 -->
+<view class="gun">
+    <view class="top">
+        <view class="count">已扫 <text class="num">{{count}}</text> 盘</view>
+        <view class="top-btn" bindtap="toggleFlash">{{flash === 'off' ? '补光' : '关灯'}}</view>
+    </view>
+    <view class="diag" bindtap="toggleDiag">
+        <text wx:if="{{showDiag}}">{{diag || '取景启动中…'}}</text>
+        <text wx:else>显示诊断</text>
+    </view>
+
+    <view class="stage">
+        <camera wx:if="{{!camError}}"
+                class="cam"
+                device-position="back"
+                flash="{{flash}}"
+                resolution="high"
+                frame-size="medium"
+                bindinitdone="onCameraReady"
+                binderror="onCameraError"></camera>
+        <view wx:else class="cam-fallback">
+            <view class="cf-title">摄像头不可用</view>
+            <view class="cf-desc">{{camError}}</view>
+        </view>
+
+        <cover-view class="frame {{ok ? 'ok' : ''}}">
+            <cover-view class="edge top-edge"></cover-view>
+            <cover-view class="edge bottom-edge"></cover-view>
+            <cover-view class="edge left-edge"></cover-view>
+            <cover-view class="edge right-edge"></cover-view>
+        </cover-view>
+
+        <cover-view class="hint {{ok ? 'ok' : ''}}">{{hint}}</cover-view>
+    </view>
+
+    <view class="recent">
+        <view class="recent-title">最近扫到<text class="tip">（点一下可删掉扫错的）</text></view>
+        <view class="chips">
+            <view wx:for="{{recent}}" wx:key="key" class="chip {{item.dup ? 'dup' : ''}}"
+                  data-no="{{item.no}}" data-key="{{item.key}}" data-dup="{{item.dup}}" bindtap="onRemoveChip">{{item.no}}</view>
+            <view wx:if="{{!recent.length}}" class="empty">对准标签会自动识别；没反应就点下面的「扫这一张」</view>
+        </view>
+    </view>
+
+    <view class="actions">
+        <button class="btn trigger" bindtap="onTrigger">扫这一张</button>
+        <button class="btn ghost" bindtap="onManual">手动</button>
+        <button class="btn ghost" bindtap="onDone">完成</button>
+    </view>
+</view>

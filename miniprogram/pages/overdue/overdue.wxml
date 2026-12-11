@@ -1,0 +1,42 @@
+<view class="lf-page">
+  <view class="lf-intro">以台账中的"应归还时间"为准，自动列出已到期仍未归还的磁带。</view>
+
+  <view class="od-summary">
+    <view class="od-card">
+      <view class="od-num danger">{{overdueCount}}</view>
+      <view class="od-label">逾期未归还</view>
+    </view>
+    <view class="od-card">
+      <view class="od-num">{{borrowedCount}}</view>
+      <view class="od-label">当前借阅中</view>
+    </view>
+  </view>
+
+  <view class="lf-chips od-tabs">
+    <view class="lf-chip {{filter === 'overdue' ? 'active' : ''}}" data-filter="overdue" bindtap="onFilter">逾期未归还</view>
+    <view class="lf-chip {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部借阅中</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="lf-state">加载中…</view>
+  <view wx:elif="{{error}}" class="lf-state error">{{error}}</view>
+  <view wx:elif="{{list.length === 0}}" class="lf-state">
+    {{filter === 'overdue' ? '暂无逾期未归还磁带' : '暂无借阅中的磁带'}}
+  </view>
+  <view wx:else class="lf-list">
+    <view class="lf-item" wx:for="{{list}}" wx:key="id">
+      <view class="lf-item-head">
+        <text class="lf-no">{{item.tapeNo}}</text>
+        <text wx:if="{{item.overdue}}" class="lf-badge danger">逾期{{item.overdueDays}}天</text>
+        <text wx:else class="lf-badge">未到期</text>
+      </view>
+      <view class="lf-line">借阅人：{{item.borrower || '—'}} · 经办人：{{item.borrowHandler || '—'}}</view>
+      <view class="lf-line">借阅时间：{{item.borrowTimeText}}</view>
+      <view class="lf-line">应归还：{{item.dueTimeText}}</view>
+      <view wx:if="{{item.purpose}}" class="lf-line">用途：{{item.purpose}}</view>
+      <view class="lf-line muted">登记位置：{{item.location || '未定位'}} · 登记人：{{item.ownerName || '—'}}</view>
+      <view class="lf-action">
+        <button class="lf-btn green" data-tapeno="{{item.tapeNo}}" bindtap="goReturn">归还登记</button>
+      </view>
+    </view>
+  </view>
+</view>

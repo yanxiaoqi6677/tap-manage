@@ -1,0 +1,115 @@
+<view class="page">
+  <view class="intro">拍照或手动录入磁带编号，编号自动去重汇总。已开启本地暂存，退出重进自动恢复；支持多人协作共扫一份清单。</view>
+
+  <!-- 共享会话状态 -->
+  <view wx:if="{{shareSession}}" class="share-bar">
+    <view class="share-bar-main">
+      <view class="share-bar-title">多人协作中：{{shareSession.title}}</view>
+      <view class="share-bar-meta">口令 {{shareSession.code}} · {{numbers.length}} 个编号 · {{syncing ? '同步中…' : '已同步'}}</view>
+    </view>
+    <view class="share-bar-actions">
+      <view class="share-mini" bindtap="copyShareCode">复制口令</view>
+      <view class="share-mini" bindtap="syncFromCloud">刷新</view>
+      <view class="share-mini danger" bindtap="onLeaveSession">退出</view>
+    </view>
+    <view wx:if="{{shareMembers.length > 0}}" class="share-members">参与人：{{shareMembers}}</view>
+  </view>
+
+  <!-- 操作区 -->
+  <view class="card">
+    <view class="card-title" bindlongpress="onShowLog">添加编号</view>
+    <view class="btn-row">
+      <button class="btn primary" bindtap="onCamera" loading="{{recognizing}}">拍照识别</button>
+      <button class="btn" bindtap="onAlbum" disabled="{{recognizing}}">从相册选</button>
+    </view>
+    <view class="accurate-row">
+      <view class="accurate-label">精细识别（漏识别时开启，更准但较慢）</view>
+      <switch checked="{{accurateMode}}" bindchange="onAccurateToggle" color="#1a5fb4" />
+    </view>
+    <view class="input-row">
+      <input class="input" type="text" placeholder="手动输入编号，多个用空格/逗号分隔" value="{{manualInput}}" bindinput="onManualInput" confirm-type="done" bindconfirm="addManual" />
+      <button class="btn small" bindtap="addManual">添加</button>
+    </view>
+  </view>
+
+  <!-- 识别差异提示 -->
+  <view wx:if="{{lastDiff}}" class="diff-box">
+    <view class="diff-head">本次识别 {{lastDiff.recognized}} 个，新增 {{lastDiff.added}} 个<text wx:if="{{lastDiff.accurate}}" class="diff-accurate">精细识别</text></view>
+    <view wx:if="{{lastDiff.inList.length > 0}}" class="diff-line">· 已在清单中（未重复添加）：{{lastDiff.inList}}</view>
+    <view wx:if="{{lastDiff.batchDup.length > 0}}" class="diff-line">· 照片内重复编号：{{lastDiff.batchDup}}</view>
+    <view wx:if="{{lastDiff.missing > 0}}" class="diff-line warn">· 照片约有 {{lastDiff.seen}} 个标签，可能有 {{lastDiff.missing}} 个未识别，可开启精细识别重扫或手动补充</view>
+    <view wx:if="{{lastDiff.needReview > 0}}" class="diff-line warn">· 其中 {{lastDiff.needReview}} 盘有歧义位（颜色相近），已加入清单，请对照磁带核对</view>
+  </view>
+
+  <!-- 识别反馈 -->
+  <view wx:if="{{lastRecognized.length > 0}}" class="feedback">
+    本次识别到 {{lastRecognized.length}} 个编号，已加入清单（重复自动跳过）
+  </view>
+
+  <!-- 编号清单 -->
+  <view class="card">
+    <view class="list-head">
+      <view class="card-title">编号清单（{{numbers.length}}）</view>
+      <view wx:if="{{numbers.length > 0}}" class="clear" bindtap="clearAll">清空</view>
+    </view>
+    <view wx:if="{{numbers.length === 0}}" class="empty">还没有编号，先拍照或手动添加吧</view>
+    <view wx:else class="chips">
+      <view class="chip" wx:for="{{numbers}}" wx:key="*this">
+        <text class="chip-index">{{index + 1}}</text>
+        <text class="chip-num">{{item}}</text>
+        <text class="chip-del" data-index="{{index}}" bindtap="removeItem">×</text>
+      </view>
+    </view>
+    <view class="draft-tip">已自动暂存到本机</view>
+  </view>
+
+  <!-- 多人协作 -->
+  <view class="card">
+    <view class="card-title">多人协作</view>
+    <view wx:if="{{shareSession}}" class="share-info">
+      已在共享清单中，其他成员扫描的编号会自动合并进来。
+    </view>
+    <view wx:else class="share-info">
+      上百个编号可多人分头扫描：一人创建共享清单拿到口令，其他人输入口令加入，扫描结果自动汇总到同一份清单。
+    </view>
+    <button wx:if="{{!shareSession}}" class="btn share" bindtap="openShareModal">多人协作（创建 / 加入）</button>
+  </view>
+
+  <!-- 导出 -->
+  <view class="export-area">
+    <button class="btn download" bindtap="openDownload" disabled="{{numbers.length === 0}}">下载清单到本地</button>
+    <button class="btn export" bindtap="exportDocument" disabled="{{numbers.length === 0 || exporting}}" loading="{{exporting}}">生成文档文件</button>
+    <view class="export-tip">下载：转发文件 / 保存图片到相册 / 复制文本；生成：预览并转发</view>
+  </view>
+
+  <!-- 多人协作弹窗 -->
+  <view wx:if="{{showShareModal}}" class="modal-mask" bindtap="closeShareModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">多人协作</view>
+
+      <view class="modal-block">
+        <view class="modal-sub">创建新清单</view>
+        <input class="modal-input" placeholder="清单名称（如：12月8日盘点）" value="{{shareTitleInput}}" bindinput="onShareTitleInput" />
+        <button class="btn modal-btn primary" bindtap="onCreateSession" loading="{{shareBusy}}">创建并生成口令</button>
+      </view>
+
+      <view class="modal-divider">或</view>
+
+      <view class="modal-block">
+        <view class="modal-sub">加入已有清单</view>
+        <input class="modal-input" placeholder="输入 6 位口令" value="{{shareCodeInput}}" bindinput="onShareCodeInput" />
+        <button class="btn modal-btn" bindtap="onJoinSession" loading="{{shareBusy}}">加入共享清单</button>
+      </view>
+
+      <button class="btn modal-close" bindtap="closeShareModal">关闭</button>
+    </view>
+  </view>
+
+  <download-panel
+    visible="{{showDownload}}"
+    mode="numbers"
+    numbers="{{numbers}}"
+    title="磁带编号扫描清单"
+    ownerName="{{ownerName}}"
+    bind:close="onDownloadClose" />
+</view>

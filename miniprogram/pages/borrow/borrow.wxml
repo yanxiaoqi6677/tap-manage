@@ -1,0 +1,85 @@
+<view class="lf-page">
+  <view class="lf-intro">登记磁带借出信息。借阅人、借阅时间、应归还时间将写入云端台账，并用于逾期判断。</view>
+
+  <view class="lf-card">
+    <view class="lf-title">1 · 添加借阅磁带编号</view>
+    <view class="lf-btn-row">
+      <button class="lf-btn primary" bindtap="onCamera" loading="{{recognizing}}">拍照识别</button>
+      <button class="lf-btn" bindtap="onAlbum" disabled="{{recognizing}}">从相册选</button>
+    </view>
+    <button class="lf-btn file-btn" bindtap="onChooseFile" loading="{{parsingFile}}">{{parsingFile ? '解析文件中…' : '上传文件导入编号'}}</button>
+    <view class="file-tip">从微信聊天选择 .xlsx / .xls / .csv 文件，自动识别含 6 位编号的列</view>
+    <view wx:if="{{fileName}}" class="file-name">已选：{{fileName}}</view>
+    <view wx:if="{{fileColumns.length > 0}}" class="file-cols">
+      <view class="file-cols-tip">检测到 {{fileColumns.length}} 列含编号，默认选中编号最多的一列</view>
+      <view class="col-list">
+        <view wx:for="{{fileColumns}}" wx:key="index" class="col-item {{selectedCol === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onSelectCol">
+          <text class="col-name">{{item.name}}</text>
+          <text class="col-count">{{item.numbers.length}} 个</text>
+        </view>
+      </view>
+      <button class="lf-btn green" bindtap="onImportFile">导入选中列（{{fileColumns[selectedCol].numbers.length}} 个）</button>
+    </view>
+    <view class="lf-input-row">
+      <input class="lf-input" type="text" placeholder="手动输入编号，多个用空格/逗号分隔" value="{{manualInput}}" bindinput="onManualInput" bindconfirm="addManual" />
+      <button class="lf-btn small" bindtap="addManual">添加</button>
+    </view>
+    <view wx:if="{{pending.length === 0}}" class="lf-empty">还没有编号，可拍照、上传文件或手动添加</view>
+    <view wx:else class="pending-list">
+      <view class="pending-item" wx:for="{{pending}}" wx:key="*this">
+        <text class="pending-num">{{item}}</text>
+        <text class="pending-del" data-index="{{index}}" bindtap="removePending">×</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="lf-card">
+    <view class="lf-title">2 · 填写借阅登记信息</view>
+    <view class="lf-field">
+      <view class="lf-label">借阅人 <text class="lf-required">*</text></view>
+      <input class="lf-input" type="text" placeholder="请输入借阅人姓名" value="{{borrower}}" bindinput="onBorrowerInput" />
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">借阅时间 <text class="lf-required">*</text></view>
+      <view class="lf-time-row">
+        <picker mode="date" value="{{borrowDate}}" bindchange="onBorrowDateChange">
+          <view class="lf-picker">{{borrowDate}}</view>
+        </picker>
+        <picker mode="time" value="{{borrowTime}}" bindchange="onBorrowTimeChange">
+          <view class="lf-picker">{{borrowTime}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">应归还时间 <text class="lf-required">*</text></view>
+      <view class="lf-time-row">
+        <picker mode="date" value="{{dueDate}}" bindchange="onDueDateChange">
+          <view class="lf-picker">{{dueDate}}</view>
+        </picker>
+        <picker mode="time" value="{{dueTime}}" bindchange="onDueTimeChange">
+          <view class="lf-picker">{{dueTime}}</view>
+        </picker>
+      </view>
+      <view class="lf-chips">
+        <view wx:for="{{quickDays}}" wx:key="*this" class="lf-chip {{quickIndex === index ? 'active' : ''}}" data-days="{{item}}" data-index="{{index}}" bindtap="onQuickDays">{{item}}天</view>
+      </view>
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">借阅用途（可选）</view>
+      <input class="lf-input" type="text" placeholder="如：数据核查、介质检测" value="{{purpose}}" bindinput="onPurposeInput" />
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">借出经办人（可选）</view>
+      <input class="lf-input" type="text" placeholder="办理借出的人员" value="{{handler}}" bindinput="onHandlerInput" />
+    </view>
+    <view class="lf-field">
+      <view class="lf-label">备注（可选）</view>
+      <input class="lf-input" type="text" placeholder="其他需要说明的情况" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <view class="lf-submit">
+    <button class="lf-btn primary" bindtap="onSubmit" disabled="{{pending.length === 0 || submitting}}" loading="{{submitting}}">确认借出（{{pending.length}} 盘）</button>
+    <view class="lf-tip">仅对台账中已登记的磁带生效；已借出或编号重复的会自动跳过</view>
+  </view>
+</view>

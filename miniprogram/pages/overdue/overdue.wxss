@@ -1,0 +1,32 @@
+.od-summary {
+    display: flex;
+    margin-top: 20rpx;
+}
+
+.od-card {
+    box-sizing: border-box;
+    width: calc(50% - 12rpx);
+    margin-right: 12rpx;
+    padding: 24rpx;
+    border-radius: 16rpx;
+    background: #ffffff;
+}
+
+.od-card:last-child { margin-right: 0; }
+
+.od-num {
+    font-size: 48rpx;
+    font-weight: 700;
+    color: #1a5fb4;
+    line-height: 1.1;
+}
+
+.od-num.danger { color: #d94a4a; }
+
+.od-label {
+    margin-top: 8rpx;
+    font-size: 24rpx;
+    color: #8a9099;
+}
+
+.od-tabs { margin-top: 24rpx; }

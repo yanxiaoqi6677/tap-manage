@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="search-bar">
+    <input class="search-input" type="text" placeholder="输入 6 位编号查询" value="{{keyword}}" bindinput="onKeywordInput" bindconfirm="doSearch" />
+    <button class="search-btn" size="mini" bindtap="doSearch">查询</button>
+  </view>
+
+  <view class="filters">
+    <view class="filter {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+    <view class="filter {{filter === 'borrowed' ? 'active' : ''}}" data-filter="borrowed" bindtap="onFilter">借阅中</view>
+    <view class="filter {{filter === 'overdue' ? 'active' : ''}}" data-filter="overdue" bindtap="onFilter">逾期</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state error">{{error}}</view>
+  <view wx:elif="{{list.length === 0}}" class="state">暂无台账记录</view>
+  <view wx:else class="list">
+    <view class="item" wx:for="{{list}}" wx:key="id">
+      <view class="item-head">
+        <text class="tape-no">{{item.tapeNo}}</text>
+        <text class="status {{item.statusClass}}">{{item.status}}</text>
+      </view>
+      <view class="location">当前位置：{{item.location}}</view>
+      <view wx:if="{{item.status === '借阅中' && !item.hasReturn}}" class="borrow-box">
+        <view class="borrow-title">借阅登记</view>
+        <view class="borrow-line">借阅人：{{item.borrower || '—'}} · 经办人：{{item.borrowHandler || '—'}}</view>
+        <view class="borrow-line">借阅时间：{{item.borrowTimeText}}</view>
+        <view class="borrow-line">应归还：{{item.dueTimeText}}</view>
+        <view wx:if="{{item.borrowPurpose}}" class="borrow-line">用途：{{item.borrowPurpose}}</view>
+        <view wx:if="{{item.overdue}}" class="overdue-tag">逾期 {{item.overdueDays}} 天未归还</view>
+      </view>
+      <view wx:if="{{item.hasReturn}}" class="return-line">归还时间：{{item.returnTimeText}} · 经办人：{{item.returnHandler || '—'}}</view>
+      <view wx:if="{{item.returnRemark}}" class="remark">归还备注：{{item.returnRemark}}</view>
+      <view wx:if="{{item.remark}}" class="remark">备注：{{item.remark}}</view>
+      <view class="meta">登记人：{{item.ownerName || '—'}} · 更新：{{item.updatedAt}}</view>
+    </view>
+  </view>
+</view>

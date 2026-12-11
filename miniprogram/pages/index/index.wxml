@@ -1,0 +1,154 @@
+<view class="page">
+  <!-- 顶部横幅 -->
+  <view class="hero">
+    <view class="hero-title">磁带管理助手</view>
+    <view class="hero-sub">扫描登记 · 电子台账 · 快速盘点</view>
+  </view>
+
+  <!-- 登录状态 -->
+  <view class="auth-bar">
+    <block wx:if="{{authState === 'checking'}}">
+      <text class="auth-text">正在检查登录状态…</text>
+    </block>
+    <block wx:elif="{{authState === 'signed-out'}}">
+      <text class="auth-text">手机号验证码登录后可使用扫描登记与台账</text>
+      <button class="auth-btn" size="mini" bindtap="onShowLogin">登录</button>
+    </block>
+    <block wx:else>
+      <text class="auth-text">已登录：{{userName || '磁带管理员'}}</text>
+      <button class="auth-btn ghost" size="mini" bindtap="onSignOut">退出</button>
+    </block>
+  </view>
+
+  <!-- 登录面板 -->
+  <view wx:if="{{showLogin}}" class="login-wrap">
+    <login-panel bind:signedin="onSignedIn" />
+    <button class="close-login" size="mini" bindtap="onCloseLogin">关闭</button>
+  </view>
+
+  <!-- 概览统计 -->
+  <view class="section-title">台账概览</view>
+  <view class="stats">
+    <view class="stat-card" data-filter="all" bindtap="goLedgerFilter">
+      <view class="stat-num">{{stats.total}}</view>
+      <view class="stat-label">台账总数</view>
+    </view>
+    <view class="stat-card" data-filter="inCabinet" bindtap="goLedgerFilter">
+      <view class="stat-num">{{stats.inCabinet}}</view>
+      <view class="stat-label">在柜</view>
+    </view>
+    <view class="stat-card" data-filter="borrowed" bindtap="goLedgerFilter">
+      <view class="stat-num">{{stats.borrowed}}</view>
+      <view class="stat-label">借阅中</view>
+    </view>
+    <view class="stat-card" data-filter="overdue" bindtap="goLedgerFilter">
+      <view class="stat-num warn">{{stats.overdue}}</view>
+      <view class="stat-label">逾期未还</view>
+    </view>
+  </view>
+  <view class="stats-hint">点击上方数字可查看对应明细</view>
+
+  <!-- 功能入口 -->
+  <view class="section-title">功能</view>
+  <view class="menu">
+    <view class="menu-item" bindtap="goScanGun">
+      <view class="menu-icon blue">扫</view>
+      <view class="menu-body">
+        <view class="menu-name">扫码枪 · 连续扫描</view>
+        <view class="menu-desc">摄像头对准一盘标签，自动识别，扫完接着下一盘</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goScanList">
+      <view class="menu-icon blue">批</view>
+      <view class="menu-body">
+        <view class="menu-name">批量扫描 · 生成清单</view>
+        <view class="menu-desc">拍照识别整排磁带编号，汇总导出为文档文件</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goScanLocate">
+      <view class="menu-icon green">位</view>
+      <view class="menu-body">
+        <view class="menu-name">扫描编号 · 登记位置</view>
+        <view class="menu-desc">识别编号并登记柜位、里外层、上下层，写入台账</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goQuery">
+      <view class="menu-icon teal">查</view>
+      <view class="menu-body">
+        <view class="menu-name">磁带位置查询</view>
+        <view class="menu-desc">输入单个或多个编号，或上传 Excel，匹配台账位置并导出结果表</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goBorrow">
+      <view class="menu-icon orange">借</view>
+      <view class="menu-body">
+        <view class="menu-name">调阅登记 · 借出磁带</view>
+        <view class="menu-desc">登记借阅人、借阅时间与应归还时间，状态置为借阅中</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goReturn">
+      <view class="menu-icon teal">还</view>
+      <view class="menu-body">
+        <view class="menu-name">归还登记</view>
+        <view class="menu-desc">登记实际归还时间与经办人，状态恢复在柜</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goOverdue">
+      <view class="menu-icon red">逾</view>
+      <view class="menu-body">
+        <view class="menu-name">逾期未归还查询</view>
+        <view class="menu-desc">按应归还时间自动筛查，可一键进入归还登记</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goLedger">
+      <view class="menu-icon orange">账</view>
+      <view class="menu-body">
+        <view class="menu-name">台账查询</view>
+        <view class="menu-desc">按编号查询磁带位置与状态</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goClear">
+      <view class="menu-icon danger">清</view>
+      <view class="menu-body">
+        <view class="menu-name">一键清空全部数据 <text class="admin-tag">管理员</text></view>
+        <view class="menu-desc">仅管理员可用：身份验证 + 短信验证码，清空云端台账与本机缓存</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goDocuments">
+      <view class="menu-icon purple">档</view>
+      <view class="menu-body">
+        <view class="menu-name">历史清单</view>
+        <view class="menu-desc">查看已保存的扫描编号汇总文档</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    <view class="menu-item" bindtap="goColorCalibrate">
+      <view class="menu-icon blue">色</view>
+      <view class="menu-body">
+        <view class="menu-name">颜色标定 <text class="menu-badge">提升识别准确率</text></view>
+        <view class="menu-desc">拍一盒磁带填入编号，学会颜色对应的数字，之后识别更准</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="tip">提示：磁带编号为标签上的 6 位数字（如 300504），拍照时请正对标签、保持清晰。</view>
+
+  <!-- 版本条：用来确认手机上跑的是不是最新代码。没更新到位的旧版本没有这一段。 -->
+  <view class="verbar" bindtap="onVersionTap">
+    <view class="ver-line">
+      <text class="ver-tag">v{{version.VERSION}}</text>
+      <text class="ver-engine">识别引擎 {{version.ENGINE}}</text>
+    </view>
+    <view class="ver-build">构建 {{version.BUILD}} · 点此查看详情</view>
+  </view>
+</view>

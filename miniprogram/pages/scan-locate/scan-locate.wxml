@@ -1,0 +1,157 @@
+<view class="page">
+  <view class="intro">多盒录入推荐“一盒一张”连拍：识别最准，可一次拍完整排再统一提交。先选保管状态，“在柜”时再登记存放位置。</view>
+
+  <!-- 扫描/录入 -->
+  <view class="card">
+    <view class="card-title">1 · 添加磁带编号</view>
+
+    <view class="mode-title">方式 A · 多盒连拍（推荐：一盒一张）</view>
+    <view class="btn-row">
+      <button class="btn primary" bindtap="onBatchCamera" disabled="{{recognizing || batchBusy}}" loading="{{batchBusy}}">连续拍照</button>
+      <button class="btn" bindtap="onBatchAlbum" disabled="{{recognizing || batchBusy}}">相册多选</button>
+    </view>
+    <view class="range-tip">一盒一张、正对标签拍，数字占满画面最准。连续拍照会自动一张接一张，取消即结束；拍完自动检查编号是否连续，可疑的标黄提示核对。</view>
+
+    <view class="mode-title gap">方式 B · 整排一张（快速，需核对）</view>
+    <view class="btn-row">
+      <button class="btn" bindtap="onCamera" loading="{{recognizing}}">拍照识别</button>
+      <button class="btn" bindtap="onAlbum" disabled="{{recognizing}}">从相册选</button>
+    </view>
+    <view class="range-tip">一张照片里 20 盘并排时，每位数字在原图里只有约 20 像素，识别会偏慢也容易错位，建议先批量建档、再逐盘核对。</view>
+
+    <view class="mode-title gap">方式 C · 整排切格核对（一次一排，最省核对）</view>
+    <view class="btn-row">
+      <button class="btn" bindtap="onRowCamera" disabled="{{rowBusy || recognizing || batchBusy}}" loading="{{rowBusy}}">拍整排</button>
+      <button class="btn" bindtap="onRowAlbum" disabled="{{rowBusy || recognizing || batchBusy}}">相册选整排</button>
+    </view>
+    <view class="range-tip">拍完自动切成 N 格（空位也会标出来），只需填一个起始编号，其余按顺序递增；颜色与编号不符的格子会标黄。</view>
+
+    <view class="input-row">
+      <input class="input" type="text" placeholder="手动输入编号，多个用空格/逗号分隔，也可写 100100-100110" value="{{manualInput}}" bindinput="onManualInput" bindconfirm="addManual" />
+      <button class="btn small" bindtap="addManual">添加</button>
+    </view>
+    <view class="range-divider">连续编码只填首尾，自动补齐</view>
+    <view class="range-row">
+      <input class="input range-input" type="number" maxlength="6" placeholder="开始编码" value="{{rangeStart}}" bindinput="onRangeStartInput" />
+      <text class="range-sep">至</text>
+      <input class="input range-input" type="number" maxlength="6" placeholder="结束编码" value="{{rangeEnd}}" bindinput="onRangeEndInput" />
+      <button class="btn small" bindtap="addRange">补齐</button>
+    </view>
+    <view class="range-tip">例：开始 100100、结束 100110，一键添加 100100~100110 共 11 盘（含首尾，重复编号自动跳过）</view>
+  </view>
+
+  <!-- 整排切格核对 -->
+  <view class="card" wx:if="{{rowSlots.length > 0}}">
+    <view class="list-head">
+      <view class="card-title">整排核对（{{rowSlots.length}} 格）</view>
+      <view class="clear" bindtap="clearRow">清空</view>
+    </view>
+    <image wx:if="{{rowPhoto}}" class="row-photo" src="{{rowPhoto}}" mode="widthFix" bindtap="previewRowPhoto" />
+    <view class="input-row">
+      <input class="input" type="number" maxlength="6" placeholder="起始编号，如 100636" value="{{rowStart}}" bindinput="onRowStartInput" />
+      <button class="btn small" bindtap="fillRowByStart">按序填充</button>
+    </view>
+    <view class="range-tip">整排拍一张：自动切出每盘、转正放大后逐条识别，编号直接填好；填了起始号还会逐格核对，不符的标黄。点任一格可改编号，点右侧可改为空位，图片可点开放大对照。</view>
+    <view class="row-list">
+      <view class="row-item" wx:for="{{rowSlots}}" wx:key="key">
+        <text class="row-idx">{{index + 1}}</text>
+        <view class="row-main" data-index="{{index}}" bindtap="editRowNo">
+          <text class="row-no {{item.empty ? 'muted' : ''}} {{item.warn ? 'warn' : ''}}">{{item.empty ? '空位' : (item.no || '未填')}}</text>
+          <text class="row-note {{item.warn ? 'warn' : ''}}">{{item.note}}</text>
+        </view>
+        <text class="row-toggle" data-index="{{index}}" catchtap="toggleRowEmpty">{{item.empty ? '设非空' : '设空位'}}</text>
+      </view>
+    </view>
+    <button class="btn primary full" bindtap="rowToPending">全部加入待登记</button>
+  </view>
+
+  <!-- 连拍结果（一盒一张） -->
+  <view class="card" wx:if="{{batch.length > 0}}">
+    <view class="list-head">
+      <view class="card-title">连拍结果（{{batch.length}} 盘）</view>
+      <view class="clear" bindtap="clearBatch">清空</view>
+    </view>
+    <view class="batch-list">
+      <view class="batch-item" wx:for="{{batch}}" wx:key="key">
+        <text class="batch-idx">{{index + 1}}</text>
+        <view class="batch-main" data-index="{{index}}" bindtap="editBatchNo">
+          <text class="batch-no {{item.warn ? 'warn' : ''}}">{{item.no || '未识别'}}</text>
+          <text class="batch-note {{item.warn ? 'warn' : ''}}">{{item.note}}</text>
+        </view>
+        <text class="batch-del" data-index="{{index}}" bindtap="removeBatchItem">×</text>
+      </view>
+    </view>
+    <view class="range-tip">点任一盘可直接改正编号；标黄的是顺序对不上或把握较低，请重点核对。</view>
+    <button class="btn primary full" bindtap="batchToPending">全部加入待登记</button>
+  </view>
+
+  <!-- 待登记列表 -->
+  <view class="card">
+    <view class="list-head">
+      <view class="card-title">2 · 待登记编号（{{pending.length}}）</view>
+      <view wx:if="{{pending.length > 0}}" class="clear" bindtap="clearPending">清空</view>
+    </view>
+    <view wx:if="{{pending.length === 0}}" class="empty">还没有编号，先拍照或手动添加</view>
+    <view wx:else class="pending-list">
+      <view class="pending-item" wx:for="{{pending}}" wx:key="*this">
+        <text class="pending-num">{{item}}</text>
+        <text class="pending-del" data-index="{{index}}" bindtap="removePending">×</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 状态与位置 -->
+  <view class="card">
+    <view class="card-title">3 · 填写登记信息</view>
+    <view class="field">
+      <view class="field-label">保管状态 <text class="required">*</text></view>
+      <picker mode="selector" range="{{statuses}}" value="{{statusIndex}}" bindchange="onStatusChange">
+        <view class="picker">{{status}}</view>
+      </picker>
+      <view class="field-hint block">先选保管状态：借阅中 / 遗失 / 报废无需填写位置</view>
+    </view>
+    <block wx:if="{{status === '在柜'}}">
+    <view class="field">
+      <view class="field-label">所属柜位 <text class="required">*</text></view>
+      <picker mode="selector" range="{{cabinets}}" value="{{cabinetIndex}}" bindchange="onCabinetChange">
+        <view class="picker {{cabinet ? '' : 'placeholder'}}">{{cabinet || '请选择柜位'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="field-label">架位 <text class="required">*</text><text class="field-hint">柜内第几层架子</text></view>
+      <picker mode="selector" range="{{shelfLayers}}" value="{{shelfIndex}}" bindchange="onShelfChange">
+        <view class="picker {{shelfLayer ? '' : 'placeholder'}}">{{shelfLayer || '请选择架位'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="field-label">里外层（选填）</view>
+      <picker mode="selector" range="{{depthLayers}}" value="{{depthIndex}}" bindchange="onDepthChange">
+        <view class="picker {{depthLayer ? '' : 'placeholder'}}">{{depthLayer || '请选择里外层'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="field-label">上下层 <text class="required">*</text><text class="field-hint">架子上的叠放层</text></view>
+      <picker mode="selector" range="{{heightLayers}}" value="{{heightIndex}}" bindchange="onHeightChange">
+        <view class="picker {{heightLayer ? '' : 'placeholder'}}">{{heightLayer || '请选择上下层'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="field-label">左右顺序（选填）</view>
+      <picker mode="selector" range="{{sideOrders}}" value="{{sideIndex}}" bindchange="onSideChange">
+        <view class="picker {{sideOrder ? '' : 'placeholder'}}">{{sideOrder || '请选择左右顺序'}}</view>
+      </picker>
+    </view>
+    </block>
+    <view class="field">
+      <view class="field-label">备注（可选）</view>
+      <input class="input full" type="text" placeholder="如：磁带盒编号、特殊情况说明" value="{{remark}}" bindinput="onRemarkInput" />
+    </view>
+  </view>
+
+  <!-- 提交 -->
+  <view class="submit-area">
+    <button class="btn submit" bindtap="onSubmit" disabled="{{pending.length === 0 || submitting}}" loading="{{submitting}}">写入台账（{{pending.length}} 盘）</button>
+    <view class="submit-tip" wx:if="{{status === '在柜'}}">位置将同步到台账的"当前位置"：柜位-架位-里外层-上下层-左右顺序</view>
+    <view class="submit-tip" wx:else>当前状态为“{{status}}”，无需填写位置；台账“当前位置”将自动显示对应状态。</view>
+  </view>
+</view>

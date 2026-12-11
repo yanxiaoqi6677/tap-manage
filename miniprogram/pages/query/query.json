@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "磁带位置查询",
+  "usingComponents": {
+    "download-panel": "../../components/download-panel/download-panel"
+  }
+}

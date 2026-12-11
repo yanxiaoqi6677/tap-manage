@@ -1,0 +1,256 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 28rpx;
+    background: #f5f7fa;
+}
+
+.intro {
+    padding: 20rpx 24rpx;
+    border-radius: 14rpx;
+    background: #eaf2ff;
+    color: #1a5fb4;
+    font-size: 25rpx;
+    line-height: 1.6;
+}
+
+.mode-tabs {
+    display: flex;
+    margin-top: 20rpx;
+    border-radius: 14rpx;
+    background: #e9edf3;
+    padding: 6rpx;
+}
+
+.mode-tab {
+    flex: 1;
+    height: 72rpx;
+    line-height: 72rpx;
+    text-align: center;
+    border-radius: 10rpx;
+    color: #646a73;
+    font-size: 27rpx;
+}
+
+.mode-tab.active {
+    background: #ffffff;
+    color: #1a5fb4;
+    font-weight: 600;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.manual-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 160rpx;
+    padding: 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 12rpx;
+    background: #fafbfc;
+    font-size: 28rpx;
+    line-height: 1.7;
+    color: #1f2329;
+}
+
+.manual-count {
+    margin-top: 14rpx;
+    font-size: 24rpx;
+    color: #2e9e5b;
+}
+
+.btn-row {
+    display: flex;
+    margin-top: 20rpx;
+}
+
+.btn-row .btn {
+    flex: 1;
+}
+
+.btn-row .btn.clear {
+    flex: 0 0 180rpx;
+    margin-left: 16rpx;
+    background: #eef2f7;
+    color: #646a73;
+}
+
+.source-label {
+    margin-left: 16rpx;
+    font-size: 22rpx;
+    font-weight: 400;
+    color: #8a9099;
+}
+
+.card {
+    margin-top: 20rpx;
+    padding: 28rpx;
+    border-radius: 18rpx;
+    background: #ffffff;
+}
+
+.card-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.tip-line {
+    margin: 14rpx 0 20rpx;
+    font-size: 24rpx;
+    color: #8a9099;
+    line-height: 1.6;
+}
+
+.btn {
+    padding: 0;
+    height: 84rpx;
+    line-height: 84rpx;
+    border-radius: 12rpx;
+    background: #eef2f7;
+    color: #1f2329;
+    font-size: 28rpx;
+    text-align: center;
+}
+
+.btn.primary {
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.btn.query {
+    margin-top: 20rpx;
+    background: #1a5fb4;
+    color: #ffffff;
+}
+
+.btn.download {
+    margin-top: 20rpx;
+    background: #1a5fb4;
+    color: #ffffff;
+    height: 88rpx;
+    line-height: 88rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.btn.export {
+    margin-top: 18rpx;
+    background: #2e9e5b;
+    color: #ffffff;
+    height: 88rpx;
+    line-height: 88rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.file-name {
+    margin-top: 16rpx;
+    font-size: 24rpx;
+    color: #2e9e5b;
+    word-break: break-all;
+}
+
+.col-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.col-item {
+    display: flex;
+    align-items: center;
+    margin: 0 14rpx 14rpx 0;
+    padding: 12rpx 20rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 10rpx;
+    background: #fafbfc;
+}
+
+.col-item.active {
+    border-color: #1a5fb4;
+    background: #eaf2ff;
+}
+
+.col-name {
+    font-size: 26rpx;
+    color: #1f2329;
+    max-width: 300rpx;
+}
+
+.col-count {
+    margin-left: 12rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 16rpx;
+}
+
+.stat {
+    padding: 8rpx 16rpx;
+    margin: 0 12rpx 12rpx 0;
+    border-radius: 8rpx;
+    font-size: 23rpx;
+}
+
+.stat.ok { background: #e7f6ec; color: #2e9e5b; }
+.stat.borrowed { background: #fff3e0; color: #d98324; }
+.stat.dup { background: #fdeaea; color: #d94a4a; }
+.stat.none { background: #eef0f2; color: #6b7078; }
+
+.result-head {
+    display: flex;
+    margin-top: 20rpx;
+    padding: 16rpx 0;
+    border-bottom: 2rpx solid #e5e8eb;
+}
+
+.rh-no { width: 180rpx; font-size: 24rpx; color: #8a9099; }
+.rh-loc { flex: 1; font-size: 24rpx; color: #8a9099; }
+
+.result-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 18rpx 0;
+    border-bottom: 1rpx solid #f0f2f5;
+}
+
+.r-no {
+    width: 180rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1a5fb4;
+}
+
+.r-loc { flex: 1; display: flex; flex-direction: column; }
+
+.r-loc-text { font-size: 26rpx; color: #1f2329; }
+.r-loc-text.ok { color: #2e9e5b; }
+.r-loc-text.borrowed { color: #d98324; }
+.r-loc-text.none { color: #a0a6ae; }
+
+.r-mark {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #d94a4a;
+    line-height: 1.5;
+}
+
+.export-tip {
+    margin-top: 14rpx;
+    text-align: center;
+    color: #8a9099;
+    font-size: 23rpx;
+}
+
+.error {
+    margin-top: 20rpx;
+    padding: 20rpx 24rpx;
+    border-radius: 12rpx;
+    background: #fdeaea;
+    color: #d94a4a;
+    font-size: 25rpx;
+    line-height: 1.6;
+}

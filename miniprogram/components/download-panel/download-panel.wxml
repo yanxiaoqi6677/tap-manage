@@ -1,0 +1,89 @@
+<view wx:if="{{visible}}" class="dl-mask" bindtap="onClose">
+  <view class="dl-sheet" catchtap="noop">
+    <view class="dl-handle"></view>
+    <view class="dl-head">
+      <view class="dl-title">下载清单到本地</view>
+      <view class="dl-close" bindtap="onClose">×</view>
+    </view>
+    <view class="dl-sub">共 {{count}} 条 · 请选择保存方式</view>
+
+    <!-- 邮件编辑视图 -->
+    <view wx:if="{{view === 'mail'}}" class="mail-view">
+      <view class="mail-back" bindtap="onMailBack">‹ 返回保存方式</view>
+      <view class="mail-field">
+        <view class="mail-label">收件邮箱</view>
+        <input class="mail-input" type="text" placeholder="请输入收件人邮箱地址" value="{{mailTo}}" bindinput="onMailToInput" />
+      </view>
+      <view class="mail-field">
+        <view class="mail-label">邮件主题</view>
+        <input class="mail-input" type="text" value="{{mailSubject}}" bindinput="onMailSubjectInput" />
+      </view>
+      <view class="mail-field">
+        <view class="mail-label">邮件正文（可修改）</view>
+        <textarea class="mail-textarea" value="{{mailBody}}" bindinput="onMailBodyInput" maxlength="-1" />
+      </view>
+      <view class="mail-btns">
+        <button class="mail-btn primary" bindtap="onSubmitMail" loading="{{acting === 'submitmail'}}" disabled="{{acting === 'submitmail'}}">直接发送邮件</button>
+      </view>
+      <view class="mail-steps">
+        <view class="mail-steps-title">发送说明</view>
+        <view class="mail-step">1. 填好收件邮箱，可按需修改主题和正文</view>
+        <view class="mail-step">2. 点「直接发送邮件」，邮件会加入自动发送队列</view>
+        <view class="mail-step">3. 系统会自动发出（约 1 小时内），CSV 清单作为附件一并发送</view>
+      </view>
+      <view class="mail-note">发件人为「磁带管理助手」邮箱。发送成功后无需你操作；若长时间未收到，请检查垃圾邮件文件夹。</view>
+    </view>
+
+    <view wx:if="{{view === 'list'}}" class="dl-list">
+      <view class="dl-item" bindtap="onShare">
+        <view class="dl-ico share">↗</view>
+        <view class="dl-body">
+          <view class="dl-name">转发文件到微信聊天<text class="tag-rec">推荐</text></view>
+          <view class="dl-desc">生成 CSV 文件，发到文件传输助手，可在手机或电脑打开保存</view>
+        </view>
+        <view class="dl-arrow">›</view>
+      </view>
+
+      <view class="dl-item" bindtap="onMail">
+        <view class="dl-ico mail">✉</view>
+        <view class="dl-body">
+          <view class="dl-name">邮件发送<text class="tag-rec">含附件</text></view>
+          <view class="dl-desc">生成邮件正文与 CSV 附件，复制到邮箱 App 发送</view>
+        </view>
+        <view class="dl-arrow">›</view>
+      </view>
+
+      <view class="dl-item" bindtap="onImage">
+        <view class="dl-ico img">▣</view>
+        <view class="dl-body">
+          <view class="dl-name">保存为图片到相册</view>
+          <view class="dl-desc">编号绘制成图片存入手机相册，可直接查看或转发</view>
+        </view>
+        <view class="dl-arrow">›</view>
+      </view>
+
+      <view class="dl-item" bindtap="onCopy">
+        <view class="dl-ico copy">⧉</view>
+        <view class="dl-body">
+          <view class="dl-name">复制编号文本</view>
+          <view class="dl-desc">复制全部编号到剪贴板，粘贴到备忘录或表格</view>
+        </view>
+        <view class="dl-arrow">›</view>
+      </view>
+
+      <view class="dl-item" bindtap="onDisk">
+        <view class="dl-ico disk">↓</view>
+        <view class="dl-body">
+          <view class="dl-name">保存到电脑磁盘</view>
+          <view class="dl-desc">仅在电脑版微信中可用，直接保存为本地文件</view>
+        </view>
+        <view class="dl-arrow">›</view>
+      </view>
+    </view>
+
+    <view wx:if="{{view === 'list'}}" class="dl-note">说明：小程序文件保存在独立沙箱中，手机文件管理器无法直接访问，请通过上述方式导出。</view>
+  </view>
+
+  <!-- 离屏画布：用于绘制清单图片并保存到相册 -->
+  <canvas type="2d" id="dlCanvas" class="dl-canvas"></canvas>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "磁带管理助手",
+  "usingComponents": {
+    "login-panel": "../../components/login-panel/login-panel"
+  }
+}
