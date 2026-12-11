@@ -76,7 +76,14 @@ function createTableAccess(cloud, options) {
     mustBeTableName(table);
     mustBeColumns(columns);
     if (!cloud || !cloud.database || typeof cloud.database.from !== 'function') {
-        throw new TypeError('cloud 必须是 createMiniProgramWorkBuddyCloud 返回的客户端（需要 cloud.database.from）');
+        const detail = {
+            cloudType: typeof cloud,
+            cloudKeys: cloud && typeof cloud === 'object' ? Object.keys(cloud) : null,
+            databaseType: cloud ? typeof cloud.database : null,
+            databaseKeys: cloud && cloud.database && typeof cloud.database === 'object' ? Object.keys(cloud.database) : null,
+        };
+        console.error('[WorkBuddy Cloud] createTableAccess 收到无效的 cloud', JSON.stringify(detail));
+        throw new TypeError('cloud 必须是 createMiniProgramWorkBuddyCloud 返回的客户端（需要 cloud.database.from）；诊断：' + JSON.stringify(detail));
     }
 
     const selectedColumns = columns.join(',');
