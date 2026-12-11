@@ -76,14 +76,23 @@ function createTableAccess(cloud, options) {
     mustBeTableName(table);
     mustBeColumns(columns);
     if (!cloud || !cloud.database || typeof cloud.database.from !== 'function') {
+        // 不抛出：模块加载期抛错会让整个页面崩溃（预览沙箱里表现为 reLaunch:fail）。
+        // 返回一个安全访问对象，读写统一给出可用 error，页面可正常渲染并展示原因。
         const detail = {
             cloudType: typeof cloud,
             cloudKeys: cloud && typeof cloud === 'object' ? Object.keys(cloud) : null,
             databaseType: cloud ? typeof cloud.database : null,
             databaseKeys: cloud && cloud.database && typeof cloud.database === 'object' ? Object.keys(cloud.database) : null,
         };
-        console.error('[WorkBuddy Cloud] createTableAccess 收到无效的 cloud', JSON.stringify(detail));
-        throw new TypeError('cloud 必须是 createMiniProgramWorkBuddyCloud 返回的客户端（需要 cloud.database.from）；诊断：' + JSON.stringify(detail));
+        console.error('[WorkBuddy Cloud] createTableAccess 收到无效的 cloud，已降级', JSON.stringify(detail));
+        const unavailable = { data: null, error: { code: 'CLOUD_UNAVAILABLE', message: '云服务当前不可用，请稍后重试' } };
+        return {
+            list: function () { return Promise.resolve({ data: [], error: unavailable.error }); },
+            __fallback: true,
+            create: function () { return Promise.resolve(unavailable); },
+            update: function () { return Promise.resolve(unavailable); },
+            remove: function () { return Promise.resolve(unavailable); },
+        };
     }
 
     const selectedColumns = columns.join(',');
