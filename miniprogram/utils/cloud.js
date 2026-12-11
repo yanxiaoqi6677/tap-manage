@@ -18,6 +18,7 @@ try {
 const cloud = createMiniProgramWorkBuddyCloud({
     endpoint: publicConfig.endpoint,
     publishableKey: publicConfig.publishableKey,
+    workBuddyOAuthClientId: publicConfig.workBuddyOAuthClientId,
     wx: createDiagnosticWx(wx),
 });
 

@@ -3,4 +3,5 @@
 module.exports = {
     endpoint: 'https://mp-api.app.workbuddy.host',
     publishableKey: 'YOUR_PUBLISHABLE_KEY_HERE',
+    workBuddyOAuthClientId: 'YOUR_WORKBUDDY_OAUTH_CLIENT_ID_HERE',
 };
